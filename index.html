@@ -1,502 +1,1584 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>UCP Ethics Simulation - Spring 2026</title>
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
-               line-height: 1.6; color: #333; background: #f5f5f5; padding: 20px; }
-        
-        .container { max-width: 1200px; margin: 0 auto; }
-        header { background: #2c3e50; color: white; padding: 30px; 
-                border-radius: 8px; margin-bottom: 30px; text-align: center; position: relative; }
-        header h1 { font-size: 2em; margin-bottom: 5px; }
-        
-        .help-btn {
-            position: absolute;
-            top: 20px;
-            right: 20px;
-            background: #3498db;
-            color: white;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 20px;
-            cursor: pointer;
-            font-size: 14px;
-        }
-        .help-btn:hover { background: #2980b9; }
-        
-        .help-panel {
-            display: none;
-            background: #fff;
-            border: 2px solid #3498db;
-            border-radius: 8px;
-            padding: 25px;
-            margin-bottom: 20px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-        }
-        .help-panel.visible { display: block; }
-        .help-panel h3 { color: #2c3e50; margin-bottom: 15px; }
-        .help-panel .atcf-help {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 15px;
-            margin-top: 15px;
-        }
-        .help-item {
-            background: #f8f9fa;
-            padding: 15px;
-            border-radius: 6px;
-            border-left: 4px solid #3498db;
-        }
-        .help-item h4 { color: #2c3e50; margin-bottom: 8px; }
-        .help-item .measurement { 
-            background: #e3f2fd; 
-            padding: 8px; 
-            border-radius: 4px; 
-            margin-top: 8px;
-            font-size: 0.9em;
-        }
-        
-        .section { background: white; padding: 25px; border-radius: 8px; 
-                  margin-bottom: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
-        .section h2 { color: #2c3e50; margin-bottom: 15px; font-size: 1.5em; 
-                     border-bottom: 2px solid #3498db; padding-bottom: 8px; }
-        
-        .scenario-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 15px; }
-        .scenario-card { border: 2px solid #e0e0e0; padding: 15px; border-radius: 6px; 
-                        cursor: pointer; transition: all 0.3s; }
-        .scenario-card:hover { border-color: #3498db; box-shadow: 0 4px 8px rgba(52,152,219,0.2); }
-        .scenario-card.selected { border-color: #27ae60; background: #e8f8f5; }
-        .scenario-card h3 { font-size: 1.1em; color: #2c3e50; margin-bottom: 8px; }
-        .scenario-card p { font-size: 0.9em; color: #666; }
-        
-        .scenario-detail { 
-            display: none; 
-            background: #f8f9fa; 
-            padding: 20px; 
-            border-radius: 8px; 
-            margin-top: 20px;
-            border: 2px solid #3498db;
-        }
-        .scenario-detail.visible { display: block; }
-        .scenario-detail h3 { color: #2c3e50; margin-bottom: 15px; font-size: 1.3em; }
-        .scenario-detail .context { 
-            background: white; 
-            padding: 15px; 
-            border-radius: 6px; 
-            margin-bottom: 15px;
-            line-height: 1.8;
-        }
-        .scenario-detail .question {
-            background: #fff3cd;
-            padding: 15px;
-            border-radius: 6px;
-            border-left: 4px solid #ffc107;
-            margin-bottom: 15px;
-            font-weight: 500;
-        }
-        .scenario-detail .atcf-display {
-            background: white;
-            padding: 15px;
-            border-radius: 6px;
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-            gap: 10px;
-        }
-        .atcf-item {
-            text-align: center;
-            padding: 10px;
-            background: #e3f2fd;
-            border-radius: 6px;
-            position: relative;
-            cursor: help;
-        }
-        .atcf-item:hover { background: #bbdefb; }
-        .atcf-item .label { font-size: 0.9em; color: #666; }
-        .atcf-item .value { font-size: 1.5em; font-weight: bold; color: #1976d2; }
-        
-        .tooltip {
-            position: relative;
-            display: inline-block;
-        }
-        .tooltip .tooltiptext {
-            visibility: hidden;
-            width: 300px;
-            background-color: #2c3e50;
-            color: #fff;
-            text-align: left;
-            border-radius: 6px;
-            padding: 12px;
-            position: absolute;
-            z-index: 1000;
-            bottom: 125%;
-            left: 50%;
-            margin-left: -150px;
-            opacity: 0;
-            transition: opacity 0.3s;
-            font-size: 0.85em;
-            line-height: 1.4;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
-        }
-        .tooltip .tooltiptext::after {
-            content: "";
-            position: absolute;
-            top: 100%;
-            left: 50%;
-            margin-left: -5px;
-            border-width: 5px;
-            border-style: solid;
-            border-color: #2c3e50 transparent transparent transparent;
-        }
-        .tooltip:hover .tooltiptext {
-            visibility: visible;
-            opacity: 1;
-        }
-        
-        .framework-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
-        .framework-card { border: 2px solid #e0e0e0; padding: 12px; border-radius: 6px; 
-                         cursor: pointer; transition: all 0.3s; }
-        .framework-card:hover { border-color: #3498db; }
-        .framework-card.selected { border-color: #27ae60; background: #e8f8f5; }
-        .framework-card h4 { font-size: 1em; color: #2c3e50; margin-bottom: 4px; }
-        
-        .atcf-sliders { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
-        .slider-group label { display: block; font-weight: bold; margin-bottom: 5px; }
-        .slider-group input[type="range"] { width: 100%; }
-        .slider-group .value { margin-left: 10px; font-weight: bold; color: #3498db; }
-        
-        button { background: #3498db; color: white; border: none; padding: 12px 24px; 
-                font-size: 16px; border-radius: 6px; cursor: pointer; transition: all 0.3s; }
-        button:hover { background: #2980b9; }
-        button:disabled { background: #95a5a6; cursor: not-allowed; }
-        button.primary { background: #27ae60; font-size: 1.1em; padding: 15px 35px; }
-        button.primary:hover { background: #229954; }
-        
-        .result-card { background: #fff; border-left: 4px solid #3498db; padding: 20px; 
-                      margin-bottom: 15px; border-radius: 4px; }
-        .result-card.breakdown { border-left-color: #e74c3c; background: #ffebee; }
-        .result-card.success { border-left-color: #27ae60; background: #e8f8f5; }
-        .result-card h3 { color: #2c3e50; margin-bottom: 10px; }
-        .result-card .reasoning { color: #555; line-height: 1.8; margin: 10px 0; }
-        
-        .alert { padding: 15px; border-radius: 6px; margin-bottom: 20px; }
-        .alert.info { background: #d6eaf8; color: #1f618d; }
-        
-        #results { display: none; margin-top: 20px; }
-        #results.visible { display: block; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wangari Maathai — The Green Belt Movement Case Explorer</title>
+<style>
+:root {
+  --accent:#667eea;--accent-dark:#4f5fd6;
+  --danger:#dc2626;--danger-light:#fee2e2;
+  --warn:#f59e0b;--warn-light:#fef3c7;
+  --success:#16a34a;--info:#3b82f6;--info-light:#dbeafe;
+  --ink:#1f2937;--muted:#4b5563;--light:#6b7280;
+  --border:#e5e7eb;--paper:#f9fafb;--white:#ffffff;
+  --ucp-navy:#1a2744;--ucp-sky:#4a7fb5;--ucp-gold:#c9a84c;
+  --ucp-success:#3a8a5c;--ucp-warn:#c87843;--ucp-danger:#b84444;
+  --green-dark:#14532d;--green-mid:#166534;--green-light:#dcfce7;
+  font-size:18px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Georgia','Times New Roman',serif;background:linear-gradient(135deg,#14532d 0%,#166534 35%,#1a7a3c 65%,#4a7fb5 100%);background-attachment:fixed;min-height:100vh;padding-bottom:3rem;color:var(--ink);line-height:1.65}
+.glass{background:rgba(255,255,255,.97);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.4)}
+.glass-dark{background:rgba(20,83,45,.95);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.15);color:#fff}
+.fade-in{animation:fadeIn .6s ease-out both}
+@keyframes fadeIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+/* ── Header ── */
+header{position:sticky;top:0;z-index:50;box-shadow:0 4px 24px rgba(0,0,0,.35)}
+.header-inner{max-width:72rem;margin:0 auto;padding:1.25rem 1.5rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+.header-titles h1{font-family:'Georgia',serif;font-size:1.65rem;font-weight:700;margin-bottom:.2rem}
+.header-titles p{font-size:.85rem;opacity:.75;font-style:italic}
+.prf-badge-wrap{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
+.prf-status{font-size:.8rem;font-family:'Courier New',monospace;min-width:180px;opacity:.85}
+.prf-file-label{display:inline-flex;align-items:center;gap:.4rem;padding:.45rem .9rem;border-radius:.5rem;font-size:.8rem;font-family:'Courier New',monospace;cursor:pointer;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;transition:.2s}
+.prf-file-label:hover{background:rgba(255,255,255,.22)}
+#prfFileInput{display:none}
+.suite-badge{font-size:.72rem;font-family:'Courier New',monospace;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:rgba(255,255,255,.75);padding:.2rem .55rem;border-radius:.3rem}
+
+/* ── Page ── */
+.page{max-width:72rem;margin:2rem auto;padding:0 1rem}
+.tab-nav{display:flex;gap:.35rem;flex-wrap:wrap;background:rgba(20,83,45,.6);backdrop-filter:blur(8px);border-radius:.75rem;padding:.5rem;margin-bottom:1.5rem}
+.tab-btn{padding:.55rem 1.1rem;border:none;background:transparent;color:rgba(255,255,255,.7);font-family:'Georgia',serif;font-size:.88rem;border-radius:.5rem;cursor:pointer;transition:.2s;white-space:nowrap}
+.tab-btn:hover{background:rgba(255,255,255,.12);color:#fff}
+.tab-btn.active{background:rgba(255,255,255,.18);color:#fff;font-weight:700}
+.tab-pane{display:none}
+.tab-pane.active{display:block}
+
+/* ── Cards ── */
+.card{border-radius:.875rem;padding:1.75rem;margin-bottom:1.25rem;box-shadow:0 2px 12px rgba(0,0,0,.07)}
+.card-green{background:#f0fdf4;border-left:4px solid var(--success)}
+.card-blue{background:var(--info-light);border-left:4px solid var(--info)}
+.card-warn{background:var(--warn-light);border-left:4px solid var(--warn)}
+.card-danger{background:var(--danger-light);border-left:4px solid var(--danger)}
+.card-navy{background:var(--ucp-navy);color:#fff;border-radius:.875rem;padding:1.75rem;margin-bottom:1.25rem}
+.card-quote{background:var(--paper);border-left:4px solid #166534;padding:1.25rem 1.5rem;border-radius:0 .5rem .5rem 0;font-style:italic;font-size:1.05rem;margin:1rem 0}
+
+h2{font-size:1.55rem;color:var(--green-dark);margin-bottom:1rem;padding-bottom:.6rem;border-bottom:3px solid var(--success)}
+h3{font-size:1.2rem;color:var(--muted);margin-top:1.75rem;margin-bottom:.75rem}
+h4{font-size:1rem;font-weight:700;margin-bottom:.5rem}
+p{margin-bottom:.75rem}
+ul,ol{margin-left:1.5rem;margin-bottom:.75rem}
+li{margin-bottom:.3rem}
+
+/* ── Stats ── */
+.stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.875rem;margin:1rem 0}
+.stat-box{text-align:center;padding:1.25rem;border-radius:.875rem;color:#fff}
+.stat-box.green{background:linear-gradient(135deg,#14532d,#166534)}
+.stat-box.blue{background:linear-gradient(135deg,#1e3a8a,#3b82f6)}
+.stat-number{font-size:2.2rem;font-weight:700;line-height:1}
+.stat-label{font-size:.78rem;opacity:.9;margin-top:.3rem}
+
+/* ── Timeline ── */
+.timeline{position:relative;padding:1rem 0}
+.timeline::before{content:'';position:absolute;left:40px;top:0;bottom:0;width:3px;background:var(--success)}
+.tl-event{position:relative;padding-left:90px;margin-bottom:1.5rem}
+.tl-dot{position:absolute;left:32px;top:4px;width:18px;height:18px;border-radius:50%;background:var(--success);border:3px solid #fff;box-shadow:0 0 0 3px var(--success)}
+.tl-event.crisis .tl-dot{background:var(--danger);box-shadow:0 0 0 3px var(--danger)}
+.tl-event.victory .tl-dot{background:var(--ucp-gold);box-shadow:0 0 0 3px var(--ucp-gold)}
+.tl-content{background:var(--paper);padding:1.1rem 1.25rem;border-radius:.5rem;border-left:4px solid var(--success)}
+.tl-event.crisis .tl-content{border-left-color:var(--danger);background:var(--danger-light)}
+.tl-event.victory .tl-content{border-left-color:var(--ucp-gold);background:#fffbeb}
+.tl-date{font-family:'Courier New',monospace;font-size:.8rem;color:var(--success);font-weight:700;margin-bottom:.35rem}
+.tl-event.crisis .tl-date{color:var(--danger)}
+.tl-event.victory .tl-date{color:#92400e}
+
+/* ── PRF dimension cards ── */
+.prf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem;margin:1rem 0}
+.prf-dim{background:var(--paper);border-radius:.5rem;padding:1.25rem;border-top:4px solid var(--success)}
+.prf-dim-label{font-size:.72rem;font-family:'Courier New',monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--success);font-weight:700;margin-bottom:.4rem}
+.prf-dim-title{font-size:.95rem;font-weight:700;color:var(--green-dark);margin-bottom:.5rem}
+.prf-dim-text{font-size:.85rem;color:var(--muted);line-height:1.55}
+
+/* ── Network stakeholder cards ── */
+.network-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin:1rem 0}
+.network-card{background:var(--paper);border-radius:.5rem;padding:1.25rem}
+.network-icon{font-size:1.8rem;margin-bottom:.5rem}
+.network-name{font-size:.95rem;font-weight:700;color:var(--green-dark);margin-bottom:.3rem}
+.network-why{font-size:.82rem;color:var(--success);font-weight:700;margin-bottom:.4rem;font-family:'Courier New',monospace}
+.network-how{font-size:.82rem;color:var(--muted);line-height:1.5}
+.network-fe{font-size:.8rem;font-style:italic;color:var(--ucp-gold);margin-top:.5rem;border-top:1px solid var(--border);padding-top:.4rem}
+
+/* ── UCP sim ── */
+.ucp-panel{background:var(--ucp-navy);color:#fff;border-radius:.875rem;padding:1.5rem;margin-top:1.25rem}
+.ucp-panel h3{color:rgba(255,255,255,.6);font-size:.8rem;text-transform:uppercase;letter-spacing:.1em;border-bottom:1px solid rgba(255,255,255,.15);padding-bottom:.5rem;margin-bottom:1rem;margin-top:0}
+.ucp-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.75rem;margin:.75rem 0}
+.ucp-metric{background:rgba(255,255,255,.08);border-radius:.5rem;padding:.75rem 1rem;text-align:center}
+.ucp-metric-label{font-size:.68rem;text-transform:uppercase;letter-spacing:.07em;opacity:.55;margin-bottom:.3rem;font-family:'Courier New',monospace}
+.ucp-metric-value{font-size:1.6rem;font-weight:700;font-family:'Courier New',monospace;line-height:1}
+.ucp-metric-phrase{font-size:.7rem;opacity:.6;margin-top:.2rem}
+.val-great{color:#7fd8a8}.val-warn{color:#f5c842}.val-bad{color:#f08080}
+.ucp-bar-section{margin:.75rem 0}
+.ucp-bar-row{display:flex;align-items:center;gap:.75rem;margin-bottom:.4rem}
+.ucp-bar-name{font-size:.75rem;font-family:'Courier New',monospace;width:6rem;text-align:right;opacity:.7}
+.ucp-bar-track{flex:1;height:12px;background:rgba(255,255,255,.1);border-radius:6px;overflow:hidden}
+.ucp-bar-fill{height:100%;border-radius:6px;transition:width 1s ease}
+.fill-raw{background:var(--ucp-sky)}.fill-perc{background:var(--ucp-gold)}.fill-bridge{background:#7fd8a8}.fill-fric{background:#f08080}
+.ucp-bar-num{font-family:'Courier New',monospace;font-size:.75rem;width:3rem;opacity:.8}
+.ucp-run-btn{width:100%;padding:.7rem;border:none;border-radius:.5rem;background:rgba(255,255,255,.12);color:#fff;font-family:'Georgia',serif;font-size:.95rem;cursor:pointer;border:1px solid rgba(255,255,255,.2);transition:.2s;margin-top:.5rem}
+.ucp-run-btn:hover{background:rgba(255,255,255,.22)}
+.ucp-run-btn:disabled{opacity:.4;cursor:wait}
+.ucp-narrative{margin-top:.75rem;background:rgba(255,255,255,.06);border-radius:.5rem;padding:.9rem 1rem;font-size:.88rem;line-height:1.6;border-left:3px solid #7fd8a8;font-style:italic}
+.ucp-error{background:rgba(220,38,38,.15);border:1px solid rgba(220,38,38,.4);border-radius:.5rem;padding:.75rem 1rem;font-size:.85rem;color:#fca5a5;margin-top:.5rem}
+.ucp-spinner{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:.4rem}
+@keyframes spin{to{transform:rotate(360deg)}}
+.run-toggle{display:flex;gap:.5rem;margin:.75rem 0}
+.run-toggle-btn{flex:1;padding:.5rem;border:1px solid rgba(255,255,255,.2);background:transparent;color:rgba(255,255,255,.6);border-radius:.4rem;cursor:pointer;font-size:.82rem;transition:.2s;font-family:'Georgia',serif}
+.run-toggle-btn.active-run{background:rgba(255,255,255,.15);color:#fff;font-weight:700}
+.comparison-box{background:rgba(127,216,168,.08);border:1px solid rgba(127,216,168,.25);border-radius:.5rem;padding:1rem;margin-top:.75rem;font-size:.85rem;line-height:1.6}
+
+/* ── Transfer ── */
+.transfer-header{text-align:center;margin-bottom:2rem;padding:1.75rem;border-radius:.875rem;background:linear-gradient(135deg,#14532d,#1e3a8a)}
+.transfer-eyebrow{font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:rgba(255,255,255,.55);font-family:'Courier New',monospace;margin-bottom:.5rem}
+.transfer-title{font-size:1.55rem;font-weight:700;color:#fff;margin-bottom:.5rem}
+.transfer-subtitle{font-size:.88rem;color:rgba(255,255,255,.6);max-width:42rem;margin:0 auto;font-style:italic}
+.transfer-block{border-radius:.875rem;padding:1.5rem;margin-bottom:1.25rem;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.07)}
+.transfer-block-header{display:flex;align-items:flex-start;gap:.875rem;margin-bottom:1rem}
+.transfer-block-icon{font-size:1.75rem;line-height:1}
+.transfer-block-title{font-weight:700;color:var(--green-dark);font-size:1.05rem}
+.transfer-block-subtitle{font-size:.8rem;color:var(--muted);font-family:'Courier New',monospace;margin-top:.2rem}
+.transfer-prompt-label{font-size:.85rem;font-weight:700;color:var(--muted);margin-top:1rem;margin-bottom:.4rem;font-family:'Courier New',monospace;text-transform:uppercase;letter-spacing:.06em}
+.transfer-textarea{width:100%;min-height:90px;padding:.75rem;border:1px solid var(--border);border-radius:.5rem;font-family:'Georgia',serif;font-size:.9rem;resize:vertical;background:var(--paper);transition:.2s}
+.transfer-textarea:focus{outline:none;border-color:var(--success);background:#fff}
+.transfer-save-note{font-size:.75rem;color:var(--success);margin-top:.2rem;height:1.1rem;opacity:0;transition:opacity .3s}
+.transfer-save-note.show{opacity:1}
+.sage-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.875rem;margin:.75rem 0}
+.sage-card{padding:1rem;border-radius:.5rem;border-left:4px solid var(--border);background:var(--paper)}
+.sage-card-label{font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;font-family:'Courier New',monospace;font-weight:700;margin-bottom:.3rem}
+.sage-card-name{font-size:.88rem;font-weight:700;color:var(--green-dark);margin-bottom:.35rem}
+.sage-card-reading{font-size:.83rem;color:var(--muted);line-height:1.5}
+.growth-pathway{padding:1rem 1.25rem;border-radius:.5rem;border-left:4px solid var(--success);background:#f0fdf4;margin-bottom:.875rem}
+.growth-pathway-label{font-size:.78rem;text-transform:uppercase;letter-spacing:.07em;color:var(--success);font-family:'Courier New',monospace;font-weight:700;margin-bottom:.35rem}
+.growth-pathway-text{font-size:.88rem;color:var(--ink);line-height:1.55}
+.growth-pathway-invitation{margin-top:.5rem;font-size:.85rem;color:var(--success);font-style:italic;border-top:1px solid rgba(22,101,52,.2);padding-top:.4rem}
+.abcd-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.875rem;margin:.75rem 0}
+.abcd-card{padding:1rem;border-radius:.5rem;background:var(--paper);border-top:4px solid var(--success)}
+.abcd-letter{font-size:1.8rem;font-weight:700;color:var(--success);line-height:1;margin-bottom:.25rem}
+.abcd-name{font-size:.8rem;font-weight:700;color:var(--green-dark);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.4rem}
+.abcd-text{font-size:.82rem;color:var(--muted);line-height:1.5}
+.investment-block{background:linear-gradient(135deg,#14532d,#1e3a8a);color:#fff;border-radius:.875rem;padding:1.75rem;margin-top:1.25rem;text-align:center}
+
+/* ── Journal ── */
+.exercise-box{background:var(--warn-light);border-left:4px solid var(--warn);border-radius:.5rem;padding:1.25rem 1.5rem;margin-bottom:1.25rem}
+.exercise-box h4{color:#92400e;margin-bottom:.75rem}
+.journal-textarea{width:100%;min-height:90px;padding:.75rem;border:1px solid #d97706;border-radius:.5rem;font-family:'Georgia',serif;font-size:.9rem;resize:vertical;background:rgba(255,255,255,.85)}
+.journal-textarea:focus{outline:none;border-color:var(--warn);background:#fff}
+.btn{padding:.6rem 1.4rem;border:none;border-radius:.5rem;font-family:'Georgia',serif;font-size:.9rem;font-weight:700;cursor:pointer;transition:.2s}
+.btn-primary{background:var(--success);color:#fff}
+.btn-primary:hover{background:var(--green-dark);transform:translateY(-1px)}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-export{background:var(--ucp-gold);color:var(--green-dark)}
+.btn-row{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.75rem}
+
+/* ── Functional equivalence table ── */
+.fe-table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.88rem}
+.fe-table th{background:var(--green-dark);color:#fff;padding:.75rem 1rem;text-align:left}
+.fe-table td{padding:.7rem 1rem;border-bottom:1px solid var(--border)}
+.fe-table tr:nth-child(even){background:var(--paper)}
+.fe-table .action-col{font-weight:700;color:var(--success)}
+.fe-table .why-col{font-style:italic;color:var(--muted)}
+
+footer{max-width:72rem;margin:2rem auto 0;padding:1.5rem 1rem;text-align:center;color:rgba(255,255,255,.55);font-size:.82rem;font-style:italic}
+@media(max-width:640px){
+  .header-inner{flex-direction:column;align-items:flex-start}
+  .header-titles h1{font-size:1.25rem}
+  .timeline::before{left:16px}
+  .tl-event{padding-left:50px}
+  .tl-dot{left:8px}
+  .stat-row{grid-template-columns:1fr 1fr}
+}
+
+/* Prediction Panel */
+.pred-panel{background:var(--ucp-navy,#1a2744);border:2px solid rgba(201,168,76,.35);border-radius:.875rem;padding:1.25rem;margin-bottom:1.25rem}
+.pred-stage{margin-bottom:1rem}
+.pred-stage:last-child{margin-bottom:0}
+.pred-stage-header{display:flex;align-items:center;gap:.6rem;margin-bottom:.5rem}
+.pred-stage-num{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;font-family:'Courier New',monospace;flex-shrink:0}
+.pred-stage-num.s1{background:rgba(201,168,76,.25);color:#C9A84C;border:1px solid rgba(201,168,76,.4)}
+.pred-stage-num.s2{background:rgba(74,127,181,.25);color:#7fb5e8;border:1px solid rgba(74,127,181,.4)}
+.pred-stage-num.s3{background:rgba(127,216,168,.25);color:#7fd8a8;border:1px solid rgba(127,216,168,.4)}
+.pred-stage-title{font-size:.78rem;font-family:'Courier New',monospace;text-transform:uppercase;letter-spacing:.08em}
+.pred-stage-title.s1{color:#C9A84C}
+.pred-stage-title.s2{color:#7fb5e8}
+.pred-stage-title.s3{color:#7fd8a8}
+.pred-prompt{font-size:.84rem;color:rgba(255,255,255,.72);line-height:1.6;margin-bottom:.5rem;font-style:italic}
+.pred-ta{width:100%;min-height:80px;padding:.65rem .75rem;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:.4rem;color:#fff;font-family:'Georgia',serif;font-size:.86rem;resize:vertical;transition:.2s}
+.pred-ta:focus{outline:none;border-color:rgba(201,168,76,.6);background:rgba(255,255,255,.1)}
+.pred-ta::placeholder{color:rgba(255,255,255,.3);font-style:italic}
+.pred-save{font-size:.7rem;font-family:'Courier New',monospace;color:rgba(127,216,168,.7);opacity:0;transition:opacity .3s;margin-top:.2rem;height:.95rem}
+.pred-save.show{opacity:1}
+.pred-stage-locked{opacity:.35;pointer-events:none}
+.pred-unlock-note{font-size:.75rem;color:rgba(255,255,255,.35);font-style:italic;margin-top:.3rem}
+
+
+/* ── Maathai Structural MCQ ── */
+.maathai-ssq{background:var(--ucp-navy);border:1px solid rgba(20,184,166,.3);border-radius:.75rem;overflow:hidden;margin-bottom:1rem}
+.maathai-ssq-header{background:rgba(0,0,0,.35);padding:.875rem 1.25rem;border-bottom:1px solid rgba(255,255,255,.08)}
+.maathai-ssq-label{font-size:.68rem;font-family:'Courier New',monospace;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.4);margin-bottom:.2rem}
+.maathai-ssq-title{font-size:.92rem;font-weight:700;color:rgba(255,255,255,.85)}
+.maathai-ssq-body{padding:1rem 1.1rem}
+.maathai-ssq-q{margin-bottom:1.1rem}
+.maathai-ssq-q-text{font-size:.85rem;font-weight:700;color:rgba(255,255,255,.8);margin-bottom:.6rem;line-height:1.5}
+.maathai-ssq-opts{display:flex;flex-direction:column;gap:.4rem}
+.maathai-ssq-opt{display:flex;align-items:flex-start;gap:.5rem;padding:.55rem .875rem;border:1px solid rgba(255,255,255,.15);border-radius:.4rem;cursor:pointer;background:rgba(255,255,255,.05);transition:.15s;text-align:left;width:100%;font-family:'Georgia',serif;font-size:.82rem;line-height:1.5;color:rgba(255,255,255,.75)}
+.maathai-ssq-opt:hover:not(:disabled){border-color:rgba(20,184,166,.6);background:rgba(20,184,166,.1)}
+.maathai-ssq-opt:focus-visible{outline:2px solid #C9A84C;outline-offset:2px}
+.maathai-ssq-opt:disabled{cursor:default}
+.maathai-ssq-opt.correct{border-color:#4ade80;background:rgba(74,222,128,.12);color:#bbf7d0}
+.maathai-ssq-opt.wrong{border-color:#f87171;background:rgba(248,113,113,.1);color:#fecaca}
+.maathai-ssq-opt.revealed-correct{border-color:#4ade80;background:rgba(74,222,128,.07);color:#86efac;opacity:.8}
+.maathai-ssq-opt-letter{font-family:'Courier New',monospace;font-size:.78rem;font-weight:700;min-width:1.3rem;margin-top:.05rem;flex-shrink:0;color:rgba(255,255,255,.4)}
+.maathai-ssq-fb{border-radius:.35rem;padding:.65rem .875rem;margin-top:.5rem;font-size:.82rem;line-height:1.6;display:none}
+.maathai-ssq-fb.correct{background:rgba(74,222,128,.12);border-left:3px solid #4ade80;color:#bbf7d0}
+.maathai-ssq-fb.wrong{background:rgba(251,191,36,.1);border-left:3px solid #C9A84C;color:rgba(255,255,255,.75)}
+.maathai-ssq-fb-label{font-size:.68rem;font-family:'Courier New',monospace;text-transform:uppercase;letter-spacing:.07em;font-weight:700;margin-bottom:.25rem}
+.maathai-ssq-fb.correct .maathai-ssq-fb-label{color:#4ade80}
+.maathai-ssq-fb.wrong .maathai-ssq-fb-label{color:#C9A84C}
+.maathai-ssq-prog{font-size:.72rem;font-family:'Courier New',monospace;color:rgba(255,255,255,.3);text-align:center;padding:.5rem;border-top:1px solid rgba(255,255,255,.07)}
+
+</style>
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>🧠 UCP Ethics Simulation Platform</h1>
-            <p>Saint Petersburg College | Spring 2026 | Compare Ethical Frameworks</p>
-            <button class="help-btn" onclick="toggleHelp()">ℹ️ How ATCF is Measured</button>
-        </header>
 
-        <div id="helpPanel" class="help-panel">
-            <h3>📊 ATCF Measurement: From Theory to Evidence</h3>
-            <p>Each ATCF component is measured using validated biomarkers and behavioral assessments.</p>
-            
-            <div class="atcf-help">
-                <div class="help-item">
-                    <h4>A' (Autobiographical)</h4>
-                    <p><strong>What:</strong> Coherent sense of identity over time</p>
-                    <div class="measurement">
-                        <strong>Measured via:</strong> Life Story Interview, self-concept clarity scale, narrative coherence
-                    </div>
-                    <p style="font-size:0.85em;color:#666;margin-top:8px;"><em>Evidence: McAdams (2001), Chandler et al. (2003)</em></p>
-                </div>
+<header class="glass-dark">
+  <div class="header-inner">
+    <div class="header-titles">
+      <h1>🌱 Wangari Maathai & The Green Belt Movement</h1>
+      <p>Capability-Based Coordination · Functional Equivalence · Bootstrap Authority</p>
+    </div>
+    <div class="prf-badge-wrap">
+      <div class="prf-status" id="prfStatusWrap" style="color:rgba(255,255,255,.5)">No PRF loaded</div>
+      <label class="prf-file-label" for="prfFileInput">📂 Load My PRF</label>
+      <input type="file" id="prfFileInput" accept=".json">
+      <span class="suite-badge">Ethics Beyond Boundaries</span>
+    </div>
+  </div>
+</header>
 
-                <div class="help-item">
-                    <h4>T' (Thermodynamic)</h4>
-                    <p><strong>What:</strong> Material security, physiological stress</p>
-                    <div class="measurement">
-                        <strong>Measured via:</strong> Cortisol levels, allostatic load, financial strain, sleep quality
-                    </div>
-                    <p style="font-size:0.85em;color:#666;margin-top:8px;"><em>Evidence: Sapolsky (2017), McEwen (2007), Evans & Schamberg (2009)</em></p>
-                </div>
+<div class="page">
+  <nav class="tab-nav">
+    <button class="tab-btn active" onclick="showTab('overview',this)">Overview</button>
+    <button class="tab-btn" onclick="showTab('prf',this)">Maathai's PRF</button>
+    <button class="tab-btn" onclick="showTab('timeline',this)">Timeline</button>
+    <button class="tab-btn" onclick="showTab('network',this)">The Network</button>
+    <button class="tab-btn" onclick="showTab('fe',this)">Functional Equivalence</button>
+    <button class="tab-btn" onclick="showTab('simulation',this)">UCP Simulation</button>
+    <button class="tab-btn" onclick="showTab('transfer',this)">Synthesis & Transfer</button>
+    <button class="tab-btn" onclick="showTab('journal',this)">Ethics Journal</button>
+  </nav>
 
-                <div class="help-item">
-                    <h4>C' (Coherent Future)</h4>
-                    <p><strong>What:</strong> Ability to plan for future states</p>
-                    <div class="measurement">
-                        <strong>Measured via:</strong> Future Consequences scale, time perspective, delay discounting
-                    </div>
-                    <p style="font-size:0.85em;color:#666;margin-top:8px;"><em>Evidence: Mullainathan & Shafir (2013), Shah et al. (2012)</em></p>
-                </div>
-
-                <div class="help-item">
-                    <h4>F' (Free Will)</h4>
-                    <p><strong>What:</strong> Override impulses, resist pressure</p>
-                    <div class="measurement">
-                        <strong>Measured via:</strong> Stroop test, ego depletion, executive function
-                    </div>
-                    <p style="font-size:0.85em;color:#666;margin-top:8px;"><em>Evidence: Baumeister et al. (1998), Vaughan (1996)</em></p>
-                </div>
-            </div>
-
-            <div style="margin-top: 20px; padding: 15px; background: #fff3cd; border-radius: 6px;">
-                <strong>⚠️ Critical:</strong> ATCF values in scenarios are based on empirical studies showing measured impairment. Not arbitrary!
-            </div>
-        </div>
-
-        <div class="section">
-            <h2>Step 1: Choose an Ethical Scenario</h2>
-            <div class="alert info">
-                <strong>Hover over ATCF values</strong> to see how they're measured.
-            </div>
-            <div id="scenarioGrid" class="scenario-grid"></div>
-            
-            <div id="scenarioDetail" class="scenario-detail"></div>
-        </div>
-
-        <div class="section">
-            <h2>Step 2: Select Frameworks to Compare (Choose 2-4)</h2>
-            <div id="frameworkGrid" class="framework-grid"></div>
-        </div>
-
-        <div class="section">
-            <h2>Step 3: Adjust ATCF State (Optional)</h2>
-            <div class="atcf-sliders">
-                <div class="slider-group">
-                    <label>A' (Autobiographical): <span class="value" id="a-value">1.0</span></label>
-                    <input type="range" id="a-slider" min="0" max="100" value="100">
-                </div>
-                <div class="slider-group">
-                    <label>T' (Thermodynamic): <span class="value" id="t-value">1.0</span></label>
-                    <input type="range" id="t-slider" min="0" max="100" value="100">
-                </div>
-                <div class="slider-group">
-                    <label>C' (Coherent Future): <span class="value" id="c-value">1.0</span></label>
-                    <input type="range" id="c-slider" min="0" max="100" value="100">
-                </div>
-                <div class="slider-group">
-                    <label>F' (Free Will): <span class="value" id="f-value">1.0</span></label>
-                    <input type="range" id="f-slider" min="0" max="100" value="100">
-                </div>
-            </div>
-            <p style="margin-top: 10px;">
-                <label><input type="checkbox" id="use-scenario-atcf" checked> Use scenario's empirically-based ATCF</label>
-            </p>
-        </div>
-
-        <div class="section" style="text-align: center;">
-            <button id="runSimulation" class="primary" disabled>Run Simulation</button>
-        </div>
-
-        <div id="results"></div>
+  <!-- ═══ OVERVIEW ═══ -->
+  <div id="tab-overview" class="tab-pane active glass fade-in" style="border-radius:.875rem;padding:2rem">
+    <h2>From 7 Trees to 51 Million: Coordination Without Consensus</h2>
+    <div class="stat-row">
+      <div class="stat-box green"><div class="stat-number">51M</div><div class="stat-label">Trees planted across Africa</div></div>
+      <div class="stat-box green"><div class="stat-number">900+</div><div class="stat-label">Community networks</div></div>
+      <div class="stat-box blue"><div class="stat-number">2004</div><div class="stat-label">Nobel Peace Prize</div></div>
+      <div class="stat-box green"><div class="stat-number">5</div><div class="stat-label">Incompatible worldviews coordinating</div></div>
     </div>
 
-    <script>
-        let selectedScenario = null;
-        let selectedFrameworks = new Set();
-        let scenarios = [];
-        let frameworks = [];
+    <div class="card card-green">
+      <h4>The Central Case</h4>
+      <p><strong>Wangari Maathai</strong> (1940–2011), Kenyan environmental activist, feminist, and politician, founded the Green Belt Movement in 1977. Beginning with seven trees planted in a Nairobi park, she built a network that eventually planted over 51 million trees across Africa and won the Nobel Peace Prize in 2004 — the first African woman and the first environmentalist to receive it.</p>
+      <p>What makes this case philosophically extraordinary is not the scale of the achievement but its mechanism. The Green Belt Movement coordinated five groups of stakeholders who had <em>completely incompatible worldviews and motivations</em> — and never required any of them to agree on why tree-planting mattered. They all planted trees for different reasons. The network worked because of the shared task, not shared values.</p>
+    </div>
 
-        const ATCF_TOOLTIPS = {
-            'A_prime': 'A\' (Identity): Measured via Life Story Interview, self-concept clarity. Low = identity disruption from chronic stress (McAdams 2001).',
-            'T_prime': 'T\' (Material): Measured via cortisol, allostatic load, financial strain. Low = survival mode (Sapolsky 2017).',
-            'C_prime': 'C\' (Future): Measured via time perspective, delay discounting. Low = "tunneling" from scarcity (Mullainathan & Shafir 2013).',
-            'F_prime': 'F\' (Override): Measured via Stroop test, ego depletion. Low = impaired self-control (Baumeister 1998).',
-            'overall': 'Overall ATCF: <0.3 = non-functional, 0.3-0.5 = compromised, >0.5 = functional for complex deliberation.'
-        };
+    <div class="card card-blue">
+      <h4>Why This Case Follows the Hanna Case</h4>
+      <p>The previous chapter asked: <em>how does one person hold together under maximum entropy?</em> Bishop Saad's answer was individual identity resilience — the Commonwealth of One. This chapter asks the opposite question: <em>how do people who fundamentally disagree coordinate toward a shared goal without being torn apart by their differences?</em></p>
+      <p>Maathai's answer is the Adaptive Moral Commonwealth — coordination without consensus. The Green Belt Movement is the purest available example of what OS2 thinking produces when it works: not agreement, not compromise, not the lowest common denominator, but <strong>functional equivalence</strong> — different people using different capabilities to advance the same network goal for completely different reasons.</p>
+    </div>
 
-        function toggleHelp() {
-            const panel = document.getElementById('helpPanel');
-            panel.classList.toggle('visible');
-            if (panel.classList.contains('visible')) {
-                panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-            }
+    <div class="card-quote">
+      "In the course of history, there comes a time when humanity is called to shift to a new level of consciousness — to reach a higher moral ground. A time when we have to shed our fear and give hope to each other. That time is now."
+      <div style="text-align:right;margin-top:.75rem;font-weight:700;font-style:normal">— Wangari Maathai, Nobel Peace Prize Lecture, 2004</div>
+    </div>
+
+    <h3>The Three Structural Innovations</h3>
+    <p>The Green Belt Movement succeeded because it introduced three structural innovations that the course's simulation engine directly models:</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin:1rem 0">
+      <div class="card card-green" style="margin-bottom:0">
+        <h4>1. Start Small, Think Big</h4>
+        <p style="font-size:.88rem">The shared task (plant this tree, today, in this place) was specific enough to be achievable across incompatible worldviews. Abstract goals (save the environment, empower women, democratize Kenya) require value agreement. Concrete tasks don't.</p>
+      </div>
+      <div class="card card-green" style="margin-bottom:0">
+        <h4>2. Empower the Grassroots</h4>
+        <p style="font-size:.88rem">Knowledge and authority moved toward the people doing the work, not from a center to a periphery. Rural women who had never been recognized as environmental experts became the network's most credentialled practitioners.</p>
+      </div>
+      <div class="card card-green" style="margin-bottom:0">
+        <h4>3. Speak Truth to Power</h4>
+        <p style="font-size:.88rem">The network's authority was not granted by government or institution. It was built through demonstrated competence — trees that grew, communities that improved, scientific evidence that accumulated. Bootstrap authority.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ PRF TAB ═══ -->
+  <div id="tab-prf" class="tab-pane glass fade-in" style="border-radius:.875rem;padding:2rem;display:none">
+    <h2>Maathai's Phenomenological Reference Framework</h2>
+    <p>Understanding <em>why</em> Maathai could build this network requires understanding her specific PRF — the interpretive lens through which she saw problems and opportunities. Her six PRF dimensions are unusual in that they form an integrated whole: each dimension reinforces and is reinforced by the others.</p>
+
+    <div class="prf-grid">
+      <div class="prf-dim">
+        <div class="prf-dim-label">Beliefs</div>
+        <div class="prf-dim-title">The Inseparable Trinity</div>
+        <div class="prf-dim-text">Environmental health, democratic governance, and women's rights are fundamentally inseparable. Peace cannot be achieved in a society that degrades its natural resources and disempowers its citizens. Ordinary people — especially rural women — can become powerful agents of change when given knowledge and tools. A tree is simultaneously a symbol of hope and a practical tool for sustainable development.</div>
+      </div>
+      <div class="prf-dim">
+        <div class="prf-dim-label">Rules</div>
+        <div class="prf-dim-title">Start Small, Think Big</div>
+        <div class="prf-dim-text">"Start small, but think big" — begin with concrete and achievable actions. "Empower the grassroots" — do not impose solutions from above; train women to be foresters and leaders in their own communities. "Speak truth to power" — directly challenge corrupt policies even when it leads to imprisonment and physical assault.</div>
+      </div>
+      <div class="prf-dim">
+        <div class="prf-dim-label">Ontology</div>
+        <div class="prf-dim-title">Integrated Ecosystem</div>
+        <div class="prf-dim-text">The political and the environmental are a single, interconnected reality. Deforestation was not just an ecological problem — it was a symptom of a corrupt political system. Therefore, planting a tree was not just a conservation activity — it was a political act of reclaiming the land and the future. What is most real is not the individual tree but the entire system: soil, water, biodiversity, and human community.</div>
+      </div>
+      <div class="prf-dim">
+        <div class="prf-dim-label">Authenticity</div>
+        <div class="prf-dim-title">Refusing Single Roles</div>
+        <div class="prf-dim-text">It would have been inauthentic to be a trained scientist and not use that knowledge to address suffering. It would have been inauthentic to be an activist without scientific rigor. It would have been inauthentic to be a politician without grassroots accountability. Authenticity required being scientist, activist, and political leader simultaneously — because the problem itself was integrated across all three domains.</div>
+      </div>
+      <div class="prf-dim">
+        <div class="prf-dim-label">Assembly History</div>
+        <div class="prf-dim-title">The Bridge Builder</div>
+        <div class="prf-dim-text">Grew up in a rural Kenyan village — deep intuitive understanding of land and its meaning. Advanced scientific education in the United States and Germany — technical language and framework for environmental science. Returned to Kenya and saw the devastating effects of deforestation. The key fusion moment: her scientific training and cultural roots merged, giving her the capacity to bridge two worlds that rarely communicate with each other.</div>
+      </div>
+      <div class="prf-dim">
+        <div class="prf-dim-label">Forward Pull</div>
+        <div class="prf-dim-title">A Green and Democratic Kenya</div>
+        <div class="prf-dim-text">A democratic, peaceful, and green Kenya — where the landscape was covered in trees, where women were empowered leaders, and where government was accountable to its people. Every tree planted was a seed of that future, a tangible piece of the world being built. The vision was strong enough to sustain movement through arrests, beatings, and systematic political opposition.</div>
+      </div>
+    </div>
+
+    <div class="card card-blue" style="margin-top:1.5rem">
+      <h4>What Made This PRF Distinctively Suited for Network Building</h4>
+      <p>Most people's PRF produces clarity about one domain — they are primarily scientists, or primarily activists, or primarily politicians. Maathai's PRF refused these boundaries. Her integrated ecosystem ontology meant she could speak authentically to every stakeholder's framework because she genuinely inhabited all of them.</p>
+      <p>When she spoke to rural women, she spoke from her village childhood. When she spoke to scientists, she spoke as a PhD biologist. When she spoke to democratic reformers, she spoke as an elected member of parliament. When she spoke to church communities, she spoke about stewardship of creation. She was not translating — she was expressing a genuinely integrated PRF that different listeners heard in their own language.</p>
+      <p><strong>This is the simulation's custodial_stewardship and ubuntu_relational combination:</strong> deep historical continuity (HC) grounded in traditional knowledge, plus relational ontology that sees individual trees only within the community that depends on them.</p>
+    </div>
+  </div>
+
+  <!-- ═══ TIMELINE ═══ -->
+  <div id="tab-timeline" class="tab-pane glass fade-in" style="border-radius:.875rem;padding:2rem;display:none">
+    <h2>Timeline: From Seven Trees to Nobel Prize</h2>
+    <div class="timeline">
+      <div class="tl-event">
+        <div class="tl-dot"></div>
+        <div class="tl-content">
+          <div class="tl-date">1940 — Born in Nyeri, Kenya</div>
+          <p>Born into a Kikuyu farming family in the foothills of Mount Kenya. Childhood spent in a landscape of rich forest and clean streams — an environment that would be largely destroyed by the time she returned as an adult. This childhood gave her the custodial knowledge of what the land should be.</p>
+        </div>
+      </div>
+      <div class="tl-event">
+        <div class="tl-dot"></div>
+        <div class="tl-content">
+          <div class="tl-date">1960–1966 — Education in the United States and Germany</div>
+          <p>Biological sciences at Mount St. Scholastica College (Kansas), master's degree in biological sciences from the University of Pittsburgh, doctoral studies in Germany. First East African woman to earn a PhD, from the University of Nairobi (1971). The scientific education gave her the technical vocabulary for what she knew intuitively.</p>
+        </div>
+      </div>
+      <div class="tl-event">
+        <div class="tl-dot"></div>
+        <div class="tl-content">
+          <div class="tl-date">1971–1977 — Return and Recognition</div>
+          <p>Returns to Kenya as a scientist. Sees the deforestation. Sees rural women walking farther each year for firewood and clean water. Sees the connection between environmental degradation and political corruption. The fusion moment of her PRF: scientific training meets cultural roots meets political reality.</p>
+        </div>
+      </div>
+      <div class="tl-event victory">
+        <div class="tl-dot"></div>
+        <div class="tl-content">
+          <div class="tl-date">1977 — Seven Trees in Nairobi Park</div>
+          <p><strong>The Green Belt Movement begins.</strong> On World Environment Day, Maathai plants seven trees in a Nairobi park, honoring environmental heroes. The action is modest. The logic is precise: what if every community planted trees for their own specific reasons? The shared task does not require shared motivation.</p>
+        </div>
+      </div>
+      <div class="tl-event">
+        <div class="tl-dot"></div>
+        <div class="tl-content">
+          <div class="tl-date">1977–1989 — Network Growth</div>
+          <p>The Movement trains rural women as community foresters. Women plant trees near water sources, on farms, in schoolyards. Payment per surviving seedling creates accountability. The network expands: by 1989, over 1,500 nurseries and 50,000 women are involved. Different communities join for different reasons — firewood, watershed protection, food, beauty. Same action; many reasons.</p>
+        </div>
+      </div>
+      <div class="tl-event crisis">
+        <div class="tl-dot"></div>
+        <div class="tl-content">
+          <div class="tl-date">1989–1992 — Confrontation with Moi Regime</div>
+          <p>Maathai opposes construction of a 62-story skyscraper in Uhuru Park — Nairobi's central public green space. President Daniel arap Moi calls her "a threat to the order and security of the country." She is evicted from her office, physically attacked, arrested. International attention follows. The construction project is abandoned. Bootstrap authority in action: her network's demonstrated competence generates legitimacy that overrides formal institutional authority.</p>
+        </div>
+      </div>
+      <div class="tl-event crisis">
+        <div class="tl-dot"></div>
+        <div class="tl-content">
+          <div class="tl-date">1992 — Hunger Strike and Imprisonment</div>
+          <p>Leads hunger strike in Uhuru Park demanding release of political prisoners. Police beat her and other protesters unconscious. Imprisoned multiple times. Her response: "It's the history of the struggle for freedom. You are beaten — but you continue." Morphic suppression is not building. The forward pull is stronger than the cost.</p>
+        </div>
+      </div>
+      <div class="tl-event victory">
+        <div class="tl-dot"></div>
+        <div class="tl-content">
+          <div class="tl-date">2002 — Democratic Transition</div>
+          <p>Moi's government falls. Maathai elected to parliament with 98% of the vote in her constituency — the largest margin in Kenya's 2002 election. Appointed Assistant Minister for the Environment. The outsider critic becomes an institutional insider — the OS2 coordination story completing its arc.</p>
+        </div>
+      </div>
+      <div class="tl-event victory">
+        <div class="tl-dot"></div>
+        <div class="tl-content">
+          <div class="tl-date">2004 — Nobel Peace Prize</div>
+          <p><strong>First African woman and first environmentalist to receive the Nobel Peace Prize.</strong> The Nobel Committee explicitly connected environmental work to peace and democracy — validating her integrated ontology at the highest level of international recognition. 30 million trees planted by this point.</p>
+        </div>
+      </div>
+      <div class="tl-event">
+        <div class="tl-dot"></div>
+        <div class="tl-content">
+          <div class="tl-date">2004–2011 — Legacy and Expansion</div>
+          <p>The Green Belt Movement expands across Africa. The Great Green Wall initiative inspired in part by her work aims to restore 100 million hectares across the Sahel. At her death in September 2011, 51 million trees had been planted. The network continued without her — the mark of genuine bootstrap authority.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ NETWORK ═══ -->
+  <div id="tab-network" class="tab-pane glass fade-in" style="border-radius:.875rem;padding:2rem;display:none">
+    <h2>The Network: Five Worldviews, One Task</h2>
+    <p>The Green Belt Movement succeeded because it created a structure where five groups with fundamentally incompatible worldviews could all plant trees for their own authentic reasons — and those trees would be real regardless of the motivation. This is <strong>capability equivalence</strong>: functionally equivalent abilities to advance the shared goal through different methodological approaches.</p>
+    <p>Compare this with general functional equivalence: two people might save a drowning child — one from moral duty, another for social recognition. Those actions are functionally equivalent in outcome but serve different individual goals. The Green Belt network achieved something more specific: different stakeholders using different methods to advance the <em>same shared network objective</em> — ecological restoration, political accountability, and human flourishing — rather than separate individual goals that happened to align.</p>
+
+    <div class="network-grid">
+      <div class="network-card">
+        <div class="network-icon">👩‍🌾</div>
+        <div class="network-name">Rural Women</div>
+        <div class="network-why">WHY they planted: Firewood · Clean water · Soil fertility · Family survival</div>
+        <div class="network-how">Framework: Ubuntu-relational — the land as community commons, trees as relationship to the land that sustains their families and neighbors. Motivation entirely practical and relational.</div>
+        <div class="network-fe">Capability contribution: Local knowledge of soil conditions, commitment to maintenance, network of trust within communities, direct testimony of environmental change.</div>
+      </div>
+      <div class="network-card">
+        <div class="network-icon">🔬</div>
+        <div class="network-name">Environmental Scientists</div>
+        <div class="network-why">WHY they planted: Ecological restoration · Biodiversity · Carbon sequestration · Scientific evidence</div>
+        <div class="network-how">Framework: Liberal-individualist with empirical epistemology — peer-reviewed evidence, reproducible methodology, measurable outcomes. Motivated by scientific truth and ecological health as autonomous goods.</div>
+        <div class="network-fe">Capability contribution: Technical validation, international scientific credibility, measurement protocols, publication and dissemination of results.</div>
+      </div>
+      <div class="network-card">
+        <div class="network-icon">⛪</div>
+        <div class="network-name">Church Networks</div>
+        <div class="network-why">WHY they planted: Stewardship of creation · Religious duty · Care for the poor</div>
+        <div class="network-how">Framework: Custodial/sacred-boundary — trees as the inheritance entrusted to humanity, their destruction as a spiritual failure, their restoration as religious obligation. Motivated by theology and moral duty.</div>
+        <div class="network-fe">Capability contribution: Organizational infrastructure across communities, moral legitimacy with rural populations, existing networks of trust and accountability.</div>
+      </div>
+      <div class="network-card">
+        <div class="network-icon">✊</div>
+        <div class="network-name">Women's Rights Organizations</div>
+        <div class="network-why">WHY they planted: Women's empowerment · Political voice · Economic independence</div>
+        <div class="network-how">Framework: Liberal-individualist with feminist critique — trees as economic resources that women could control, planting as the practice of skills and leadership that formal institutions denied them. Motivated by justice and gender equity.</div>
+        <div class="network-fe">Capability contribution: Organizational expertise in women's leadership development, international advocacy networks, political mobilization capacity.</div>
+      </div>
+      <div class="network-card">
+        <div class="network-icon">🗳️</div>
+        <div class="network-name">Democratic Reformers</div>
+        <div class="network-why">WHY they planted: Political accountability · Fighting corruption · Environmental justice</div>
+        <div class="network-how">Framework: Rights-based/liberal — deforestation as a consequence of corrupt land grabs by political elites, tree-planting as resistance to illegitimate state power, environmental protection as constitutional right.</div>
+        <div class="network-fe">Capability contribution: Legal advocacy, political pressure, international human rights frameworks, documentation of government abuses.</div>
+      </div>
+    </div>
+
+    <div class="card card-green" style="margin-top:1.5rem">
+      <h4>What Made Coordination Possible Without Value Agreement</h4>
+      <p>Notice what these five groups <em>do not</em> share: they do not agree on why the environment matters, whether the primary beneficiary is human welfare or ecological integrity, whether the primary mechanism of change is religious conversion, feminist organizing, scientific publication, or legal accountability. They hold incompatible epistemologies, incompatible moral foundations, and incompatible political frameworks.</p>
+      <p>What they share is not values. It is a <strong>concrete, auditable shared task</strong>: plant trees that survive. A surviving tree is a surviving tree regardless of why you planted it. The shared task severs coordination from the need for agreement on motivation — which is precisely what makes it scalable across worldview difference.</p>
+      <p>The simulation models this through the OS2 Synergy Bridge metric: when different-worldview groups converge on the same λ Perceived (felt sense of coordination) through their different capabilities, the bridge score rises — not because they agreed but because they are moving together. The Green Belt Movement should produce the highest OS2 Bridge scores in the suite.</p>
+    </div>
+  </div>
+
+  <!-- ═══ FUNCTIONAL EQUIVALENCE ═══ -->
+  <div id="tab-fe" class="tab-pane glass fade-in" style="border-radius:.875rem;padding:2rem;display:none">
+    <h2>Functional Equivalence: One Deed, Many Reasons</h2>
+    <p>The philosophical heart of the Maathai case is the concept Maathai herself expressed in her Nobel lecture: <em>"One deed, many reasons."</em> This is what the course calls functional equivalence — and the simulation's OS2 Synergy Bridge metric is specifically designed to measure it.</p>
+
+    <table class="fe-table">
+      <thead>
+        <tr><th>Stakeholder</th><th>The Action</th><th>Why They Did It</th><th>What They Contributed to the Network</th><th>Moral Foundation (Haidt)</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Rural women</td><td class="action-col">Planted, maintained, nurtured trees</td><td class="why-col">Firewood, clean water, soil fertility</td><td>Ground-level implementation, local knowledge, density of coverage, persistence</td><td>Care/Harm + Fairness</td></tr>
+        <tr><td>Environmental scientists</td><td class="action-col">Validated methods, published results</td><td class="why-col">Ecological restoration, scientific truth</td><td>International credibility, measurement protocols, evidence base</td><td>Fairness + Liberty</td></tr>
+        <tr><td>Church networks</td><td class="action-col">Organized planting in communities</td><td class="why-col">Stewardship duty, care for the poor</td><td>Organizational reach, moral legitimacy, community trust</td><td>Purity/Sanctity + Care</td></tr>
+        <tr><td>Women's rights orgs</td><td class="action-col">Trained women as foresters and leaders</td><td class="why-col">Feminist empowerment, economic independence</td><td>Leadership development capacity, advocacy networks, political mobilization</td><td>Fairness + Liberty</td></tr>
+        <tr><td>Democratic reformers</td><td class="action-col">Documented abuses, filed legal challenges</td><td class="why-col">Political accountability, fighting corruption</td><td>Legal frameworks, documentation, international advocacy</td><td>Fairness + Liberty</td></tr>
+      </tbody>
+    </table>
+
+    <div class="card card-blue" style="margin-top:1rem">
+      <h4>The Key Distinction: Functional Equivalence vs. General Functional Equivalence</h4>
+      <p>It is important to distinguish what happened in the Green Belt Movement from the general case of different people achieving similar outcomes for separate individual reasons. When two people save a drowning child — one from moral duty, another for social recognition — their actions are functionally equivalent in outcome but serve different individual goals.</p>
+      <p>The Green Belt Movement achieved something more specific: <strong>capability equivalence</strong> — different stakeholders using different methods to advance the <em>same shared network objective</em> (ecological restoration and democratic accountability), rather than pursuing separate individual goals that happened to align. The focus was consistently on the shared network goal rather than on individual organizational agendas.</p>
+    </div>
+
+    <div class="card card-green">
+      <h4>Bootstrap Authority: How Legitimacy Emerged</h4>
+      <p>Maathai had no formal authority to build this network. She was not the head of a government ministry, not the director of a major NGO, not a religious leader. Her authority emerged through demonstrated coordination competence — the trees grew, the communities improved, the scientific evidence accumulated, the political outcomes materialized.</p>
+      <p>This is <strong>bootstrap authority</strong>: normative legitimacy emerging through demonstrated coordination competence in advancing shared network goals rather than through external validation, formal credentials, or institutional position. Parents concerned about children's safety, workers facing exploitation, community members experiencing environmental harm — all possess the fundamental requirements for developing normative authority through this same mechanism.</p>
+      <p>The simulation's OS2 Synergy Bridge rises over time as demonstrated competence builds — not because authority was granted but because it was earned through the network's repeated ability to advance its stated goal. When Maathai eventually won 98% of the vote in her parliamentary district, it was the formal institutional recognition of authority she had already built structurally.</p>
+    </div>
+  </div>
+
+  <!-- ═══ SIMULATION ═══ -->
+  <div id="tab-simulation" class="tab-pane glass fade-in" style="border-radius:.875rem;padding:2rem;display:none">
+    <h2>UCP Simulation — Coordination Without Consensus</h2>
+    <p>The Maathai simulation demonstrates the most important structural contrast in the suite: what happens when diverse-worldview groups try to coordinate through <strong>value agreement</strong> versus through <strong>shared task</strong>. This is the OS2 insight made structurally visible.</p>
+
+    <!-- Chapter 3 prediction retrieval -->
+    <div id="ch3PredDisplay" style="background:rgba(15,118,110,.12);border:1px solid rgba(20,184,166,.3);border-radius:.5rem;padding:.875rem 1.1rem;margin-bottom:1rem;display:none">
+      <div style="font-size:.7rem;font-family:'Courier New',monospace;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.4);margin-bottom:.35rem">Your Chapter 3 Prediction (retrieved from journal)</div>
+      <div id="ch3PredText" style="font-size:.85rem;color:rgba(255,255,255,.75);line-height:1.6;font-style:italic;border-left:3px solid #C9A84C;padding-left:.75rem"></div>
+    </div>
+
+    <div class="card card-blue">
+      <h4>What These Two Runs Model</h4>
+      <p><strong>Phase 1 — Value-agreement attempt:</strong> Models the period before the Green Belt Movement's structure emerged, when reformers tried to coordinate through shared ideology — demanding that government, scientists, and communities agree on democratic values first. High role_order dominance, high friction, low OS2 bridge. Coordination fails because value agreement is required before action can begin.</p>
+      <p><strong>Phase 2 — Shared-task coordination:</strong> Models the actual Green Belt Movement structure. Ubuntu-relational, custodial, liberal-individualist, and sacred-boundary agents all active. Community block positive (network is rewarding relational coordination). Care and fairness blocks positive. The simulation should produce dramatically higher OS2 Bridge scores — not because agents agree, but because they are converging on the same task through their different capabilities.</p>
+    </div>
+
+    <div class="run-toggle">
+      <button class="run-toggle-btn active-run" id="btn-phase1" onclick="selectPhase('phase1')">Phase 1 — Value-Agreement Attempt</button>
+      <button class="run-toggle-btn" id="btn-phase2" onclick="selectPhase('phase2')">Phase 2 — Shared-Task Coordination</button>
+    </div>
+
+
+    <!-- ═══ PREDICTION PANEL ═══ -->
+    <div class="pred-panel" id="predPanel">
+      <div style="font-size:.72rem;font-family:'Courier New',monospace;text-transform:uppercase;letter-spacing:.1em;color:rgba(201,168,76,.65);margin-bottom:.875rem">🔬 Prediction — Active Inference Practice</div>
+      
+      <div class="pred-stage" id="pred-stage-pred">
+        <div class="pred-stage-header">
+          <div class="pred-stage-num s1">1</div>
+          <div class="pred-stage-title s1">Before Running — Write Your Prediction</div>
+        </div>
+        <div class="pred-prompt" id="pred-prompt-pred">Loading...</div>
+        <textarea class="pred-ta" id="pred-ta-pred"
+          placeholder="I predict that OS2 Bridge will... and morphic suppression will... because my framework is most sensitive to..."
+          oninput="predSave('maathai','pred',this.value)"></textarea>
+        <div class="pred-save" id="pred-sv-pred">✓ Saved</div>
+        
+      </div>
+      <div class="pred-stage pred-stage-locked" id="pred-stage-gap">
+        <div class="pred-stage-header">
+          <div class="pred-stage-num s2">2</div>
+          <div class="pred-stage-title s2">After Results — Gap Analysis</div>
+        </div>
+        <div class="pred-prompt" id="pred-prompt-gap">Loading...</div>
+        <textarea class="pred-ta" id="pred-ta-gap"
+          placeholder="The largest gap between my prediction and the result was... This reveals that my generative model expected..."
+          oninput="predSave('maathai','gap',this.value)"></textarea>
+        <div class="pred-save" id="pred-sv-gap">✓ Saved</div>
+        <div class="pred-unlock-note" id="unlock-note-gap">Complete Stage 1 first, then run the simulation.</div>
+      </div>
+      <div class="pred-stage pred-stage-locked" id="pred-stage-inhabit">
+        <div class="pred-stage-header">
+          <div class="pred-stage-num s3">3</div>
+          <div class="pred-stage-title s3">Inhabitation Bridge — You in This Structure</div>
+        </div>
+        <div class="pred-prompt" id="pred-prompt-inhabit">Loading...</div>
+        <textarea class="pred-ta" id="pred-ta-inhabit"
+          placeholder="If I were one of the five stakeholder groups, my PRF would be most aligned with... and the coordination challenge hardest for my framework would be..."
+          oninput="predSave('maathai','inhabit',this.value)"></textarea>
+        <div class="pred-save" id="pred-sv-inhabit">✓ Saved</div>
+        <div class="pred-unlock-note" id="unlock-note-inhabit">Complete Stage 2 first.</div>
+      </div>
+    </div>
+
+    <div class="ucp-panel">
+      <h3>Green Belt Movement Simulation — <span id="phase-label">Phase 1: Value-Agreement</span></h3>
+      <button class="ucp-run-btn" id="ucpRunBtn" onclick="runSimulation()">▶ Run Simulation</button>
+      <div id="ucpResult" style="display:none">
+        <div class="ucp-metrics" id="ucpMetrics"></div>
+        <div id="ucpBars"></div>
+        <div class="ucp-narrative" id="ucpNarrative"></div>
+        <div id="nextPhasePrompt" style="display:none;margin-top:1rem;padding:.875rem 1rem;background:rgba(127,216,168,.12);border:1px solid rgba(127,216,168,.35);border-radius:.5rem;text-align:center">
+          <div style="font-size:.82rem;color:rgba(255,255,255,.65);margin-bottom:.6rem;font-style:italic">Phase 1 complete — now run the shared-task coordination to see the difference</div>
+          <button onclick="selectPhase('phase2');runSimulation()" style="padding:.65rem 1.5rem;border:none;border-radius:.5rem;background:#7fd8a8;color:#14532d;font-family:'Georgia',serif;font-size:.95rem;font-weight:700;cursor:pointer;transition:.2s" onmouseover="this.style.background='#4ade80'" onmouseout="this.style.background='#7fd8a8'">▶ Run Phase 2 — Shared-Task Coordination</button>
+        </div>
+      </div>
+      <div id="ucpError" class="ucp-error" style="display:none"></div>
+    </div>
+
+    <div id="comparisonResult" class="comparison-box" style="display:none">
+      <strong style="color:#7fd8a8">Phase Comparison:</strong>
+      <div id="comparisonText" style="margin-top:.5rem"></div>
+    </div>
+
+    <!-- ═══ SIDE-BY-SIDE COMPARISON PANEL ═══ -->
+    <div id="sxsPanel" style="margin-top:1.5rem">
+      <div style="background:var(--ucp-navy);border:1px solid rgba(127,216,168,.25);border-radius:.875rem;padding:1.25rem">
+        <div style="font-size:.73rem;font-family:'Courier New',monospace;text-transform:uppercase;letter-spacing:.1em;color:rgba(127,216,168,.65);margin-bottom:.875rem">Side-by-Side Phase Comparison</div>
+        <div id="sxsBody">
+          <div style="font-size:.84rem;color:rgba(255,255,255,.35);font-style:italic;text-align:center;padding:1.25rem 0">Run both phases above to populate the comparison.</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="maathaiSSQPanel" style="display:none;margin:1rem 0" role="region" aria-label="Structural understanding check"></div>
+    <div class="card card-warn" style="margin-top:1rem">
+      <h4>Reading These Results</h4>
+      <p><strong>OS2 Synergy Bridge (the key metric):</strong> This is what distinguishes the two phases. In Phase 1, different-worldview agents are not converging on shared felt coordination — they are each operating within their own framework without a shared task to bridge them. In Phase 2, the shared task (plant trees) creates convergence across frameworks — different agents arriving at similar felt coordination through different means. The Bridge score rises.</p>
+      <p><strong>Friction:</strong> Expect high friction in both phases — the five worldviews are genuinely different and the p-adic kernel distance between them is real. The insight is that high friction does not prevent coordination when the shared task is concrete enough. The Green Belt Movement worked despite high friction, not because friction disappeared.</p>
+      <p><strong>Morphic suppression:</strong> Watch this across the 8 steps. In Phase 1, agents begin to learn that their specific framework's contribution is not reaching decisions — morphic suppression builds. In Phase 2, the shared-task structure allows different frameworks to contribute without requiring agreement — morphic suppression stays lower.</p>
+    </div>
+  </div>
+
+  <!-- ═══ TRANSFER ═══ -->
+  <div id="tab-transfer" class="tab-pane glass fade-in" style="border-radius:.875rem;padding:2rem;display:none">
+    <div class="transfer-header">
+      <div class="transfer-eyebrow">Synthesis & Transfer</div>
+      <div class="transfer-title">What This Movement Means For Who You Are Becoming</div>
+      <div class="transfer-subtitle">The simulation showed you the structure. This section is what you do with what you saw — connecting the Green Belt Movement's architecture to your own capacity to build coordination across difference.</div>
+    </div>
+
+    <!-- Block 1: PRF Reading -->
+    <div class="transfer-block">
+      <div class="transfer-block-header">
+        <span class="transfer-block-icon" id="prfIcon">🌱</span>
+        <div>
+          <div class="transfer-block-title">Your PRF Reading of the Green Belt Network</div>
+          <div class="transfer-block-subtitle" id="prfFrameworkLabel">Load your PRF-22 for a framework-specific reading</div>
+        </div>
+      </div>
+      <div id="prfReadingBox" style="padding:.875rem 1rem;border-radius:.4rem;background:var(--paper);border-left:3px solid var(--success);margin-bottom:.75rem">
+        <div style="font-size:.75rem;font-family:'Courier New',monospace;text-transform:uppercase;letter-spacing:.07em;font-weight:700;color:var(--success);margin-bottom:.4rem">What Your Framework Specifically Sees</div>
+        <div id="prfReadingText" style="font-size:.88rem;line-height:1.6;color:var(--ink)">Each ethical framework makes different features of the Green Belt Movement immediately visible. A rights-based framework sees the epistemic justice dimension — rural women gaining equal standing as environmental authorities. A relational framework sees the network of mutual care that the Movement created and maintained. A hierarchical/role-based framework sees the inversion of legitimate authority — bottom-up competence overriding top-down corruption. A boundary/integrity framework sees the Movement's refusal to compromise on ecological truth even under political pressure. A custodial framework sees the transgenerational obligation Maathai was fulfilling — 51 million trees as a gift to those who would come after. Load your PRF-22 to see this case through your specific lens.</div>
+      </div>
+      <div class="transfer-prompt-label">What did your framework make immediately visible about this movement that you might have missed otherwise?</div>
+      <textarea class="transfer-textarea" id="ta-prf" placeholder="Write here..." oninput="tSave('prf',this.value)"></textarea>
+      <div class="transfer-save-note" id="tsi-prf">✓ Saved</div>
+    </div>
+
+    <!-- Block 2: SAGE -->
+    <div class="transfer-block">
+      <div class="transfer-block-header">
+        <span class="transfer-block-icon">🔬</span>
+        <div>
+          <div class="transfer-block-title">SAGE Capacity — What This Case Exercises</div>
+          <div class="transfer-block-subtitle">See · Analyze · Generate · Engage</div>
+        </div>
+      </div>
+      <div class="sage-cards">
+        <div class="sage-card" style="border-left-color:var(--ucp-sky)">
+          <div class="sage-card-label" style="color:var(--ucp-sky)">See</div>
+          <div class="sage-card-name">Recognizing the shared task</div>
+          <div class="sage-card-reading">This case exercises See by asking you to notice that five incompatible worldviews were advancing the same network goal. Can you see the shared task beneath the surface of apparent value disagreement in situations around you right now?</div>
+        </div>
+        <div class="sage-card" style="border-left-color:var(--success)">
+          <div class="sage-card-label" style="color:var(--success)">Analyze</div>
+          <div class="sage-card-name">Understanding why it worked</div>
+          <div class="sage-card-reading">This case exercises Analyze by requiring you to distinguish between the structural features that made the Green Belt Movement succeed (concrete task, capability diversity, bootstrap authority) and the features that would have caused failure (value agreement required, top-down authority, abstract goals).</div>
+        </div>
+        <div class="sage-card" style="border-left-color:var(--warn)">
+          <div class="sage-card-label" style="color:var(--warn)">Generate</div>
+          <div class="sage-card-name">Designing shared tasks</div>
+          <div class="sage-card-reading">This case exercises Generate most directly: can you identify a shared task in your current context that is concrete enough to be advanced by people with incompatible motivations? "Plant this tree" succeeded where "become an environmentalist" would have failed.</div>
+        </div>
+        <div class="sage-card" style="border-left-color:var(--danger)">
+          <div class="sage-card-label" style="color:var(--danger)">Engage</div>
+          <div class="sage-card-name">Acting before authority is granted</div>
+          <div class="sage-card-reading">Bootstrap authority means building legitimacy through demonstrated competence — acting before you have formal permission. Engage asks: what would you do if you stopped waiting for institutional authorization to begin the work you can see needs doing?</div>
+        </div>
+      </div>
+      <div class="transfer-prompt-label">Which SAGE capacity does this case most directly challenge in you, and why?</div>
+      <textarea class="transfer-textarea" id="ta-sage" placeholder="Write here..." oninput="tSave('sage',this.value)"></textarea>
+      <div class="transfer-save-note" id="tsi-sage">✓ Saved</div>
+    </div>
+
+    <!-- Block 3: ABCD -->
+    <div class="transfer-block">
+      <div class="transfer-block-header">
+        <span class="transfer-block-icon">🧭</span>
+        <div>
+          <div class="transfer-block-title">ABCD — The Maathai Dimensions</div>
+          <div class="transfer-block-subtitle">Agency · Beauty/Awe · Context · Dynamism</div>
+        </div>
+      </div>
+      <div class="abcd-grid">
+        <div class="abcd-card">
+          <div class="abcd-letter">A</div>
+          <div class="abcd-name">Agency</div>
+          <div class="abcd-text">Her λ Raw was high under conditions designed to suppress it — arrests, beatings, evictions. The difference from Hanna: her agency was maintained through network amplification, not just individual identity strength. The Phase 2 simulation shows λ Raw higher when the ubuntu-relational network is active. Agency at the network level exceeds what any individual could sustain.</div>
+        </div>
+        <div class="abcd-card" style="border-top-color:var(--ucp-gold)">
+          <div class="abcd-letter" style="color:var(--ucp-gold)">B</div>
+          <div class="abcd-name">Beauty / Awe</div>
+          <div class="abcd-text">There is something genuinely remarkable about five groups who disagree about everything planting 51 million trees together. The network itself — its architecture, its persistence, its generativity — is a beautiful form of human coordination. It is what OS2 thinking makes possible: something none of the five groups could have produced alone, and that none of them intended individually.</div>
+        </div>
+        <div class="abcd-card" style="border-top-color:var(--success)">
+          <div class="abcd-letter" style="color:var(--success)">C</div>
+          <div class="abcd-name">Context</div>
+          <div class="abcd-text">Her context was specific: post-colonial Kenya, rural women's poverty, political corruption under a specific regime. Your context is different. What in your specific situation — your profession, your community, your institution — presents the structure of this problem? Incompatible stakeholders, shared ecological or social degradation, the need for coordination without consensus?</div>
+        </div>
+        <div class="abcd-card" style="border-top-color:var(--accent)">
+          <div class="abcd-letter" style="color:var(--accent)">D</div>
+          <div class="abcd-name">Dynamism</div>
+          <div class="abcd-text">The Movement grew from 7 trees to 51 million across decades. Its trajectory was not linear — it faced arrests, political opposition, near-collapse under government pressure. Dynamism asks: what is the growth trajectory of the coordination you are part of or could build? And what is the equivalent of the "surviving seedling payment" that makes the task auditable and the network accountable?</div>
+        </div>
+      </div>
+      <div class="transfer-prompt-label">Which ABCD dimension does the Maathai case most activate for you right now?</div>
+      <textarea class="transfer-textarea" id="ta-abcd" placeholder="Write here..." oninput="tSave('abcd',this.value)"></textarea>
+      <div class="transfer-save-note" id="tsi-abcd">✓ Saved</div>
+    </div>
+
+    <!-- Block 4: What You Learned Without Living It -->
+    <div class="transfer-block">
+      <div class="transfer-block-header">
+        <span class="transfer-block-icon">🌍</span>
+        <div>
+          <div class="transfer-block-title">What You Learned Without Living It</div>
+          <div class="transfer-block-subtitle">The vicarious learning this case provides</div>
+        </div>
+      </div>
+      <p style="color:var(--muted);font-size:.9rem;line-height:1.65">Maathai paid for her knowledge of network coordination with years of imprisonment, physical assault, professional marginalization, and political persecution. You are acquiring the same structural pattern recognition — what shared-task coordination looks like at the network level, what bootstrap authority feels like when it's building, what the difference between value-agreement coordination (which fails across worldview difference) and shared-task coordination (which succeeds) is — without those costs.</p>
+      <p style="color:var(--muted);font-size:.9rem;line-height:1.65">Specifically, you now know: that functional equivalence (same action, many reasons) is more scalable than value agreement; that bootstrap authority is more durable than granted authority because it is grounded in demonstrated competence; that concrete tasks coordinate across worldview difference when abstract goals cannot; and that high friction does not prevent coordination — it is the structural tax on coordination across genuine difference, and the question is not how to eliminate it but how to make the shared task worth paying it.</p>
+      <div class="transfer-prompt-label">What is the most important thing you learned here that you would not have known how to name before?</div>
+      <textarea class="transfer-textarea" id="ta-learned" placeholder="Write here..." oninput="tSave('learned',this.value)"></textarea>
+      <div class="transfer-save-note" id="tsi-learned">✓ Saved</div>
+    </div>
+
+    <!-- Block 5: Growth Pathway -->
+    <div class="transfer-block">
+      <div class="transfer-block-header">
+        <span class="transfer-block-icon">🌱</span>
+        <div>
+          <div class="transfer-block-title">Your Growth Pathway</div>
+          <div class="transfer-block-subtitle" id="growthSubtitle">From this case to your own coordination capacity</div>
+        </div>
+      </div>
+      <div id="growthContent">
+        <div class="growth-pathway">
+          <div class="growth-pathway-label">What This Case Builds</div>
+          <div class="growth-pathway-text">The Maathai case builds the capacity to design coordination rather than just participate in it — to look at a situation with incompatible stakeholders and ask: what is the concrete shared task that these different capabilities could advance? This is the shift from ethics as individual virtue to ethics as institutional design. It requires not just knowing what is right but knowing how to structure the conditions under which different people can do right for their own authentic reasons.</div>
+        </div>
+        <div class="growth-pathway" style="border-color:var(--warn);background:#fff8f0">
+          <div class="growth-pathway-label" style="color:var(--warn)">Growing Edge</div>
+          <div class="growth-pathway-text">The most common failure mode in coordination across difference is demanding value agreement before action can begin. If you find yourself in situations where you are waiting for everyone to agree on why something matters before the work can start, you are applying OS1 logic to an OS2 problem. The growing edge is developing tolerance for coordinating with people whose reasons you do not share — and finding the concrete task that makes coordination possible without that agreement.</div>
+          <div class="growth-pathway-invitation" id="growthInvitation">Specific invitation: Identify one situation in your current life where you have been waiting for value agreement before coordination can begin. Reframe it: what is the concrete shared task that people with different motivations could advance? What would the "surviving seedling payment" look like — the auditable outcome that makes the task real regardless of motivation?</div>
+        </div>
+      </div>
+      <div class="transfer-prompt-label">What specific thing will you do differently, starting this week, based on what this case revealed?</div>
+      <textarea class="transfer-textarea" id="ta-growth" placeholder="Write here..." oninput="tSave('growth',this.value)"></textarea>
+      <div class="transfer-save-note" id="tsi-growth">✓ Saved</div>
+    </div>
+
+    <!-- Block 6: Investment -->
+    <div class="investment-block">
+      <div style="font-size:1.2rem;font-weight:700;margin-bottom:.75rem">The Investment You Made</div>
+      <div style="font-size:.88rem;opacity:.8;max-width:40rem;margin:0 auto 1.25rem;line-height:1.65">You spent real time and attention on this case. What you gained is the structural recognition that coordination across worldview difference is possible — not despite genuine disagreement but through it, when the task is concrete enough. You have seen what 51 million trees look like as a demonstration of OS2 thinking working. The question it leaves you with is not whether this scale of coordination is possible. It demonstrably is. The question is what your equivalent of seven trees looks like — the small, auditable, shared action that people with incompatible motivations can advance together.</div>
+      <div class="transfer-prompt-label" style="color:rgba(255,255,255,.6);margin-top:1.25rem">Final reflection: What is your seven trees?</div>
+      <textarea class="transfer-textarea" id="ta-final" style="background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.2)" placeholder="The shared task I could start, with the people I have, beginning now..." oninput="tSave('final',this.value)"></textarea>
+      <div class="transfer-save-note" id="tsi-final" style="color:rgba(255,255,255,.7)">✓ Saved</div>
+    </div>
+  </div>
+
+  <!-- ═══ JOURNAL ═══ -->
+  <div id="tab-journal" class="tab-pane glass fade-in" style="border-radius:.875rem;padding:2rem;display:none">
+    <h2>Ethics Journal — Personal Exercises</h2>
+
+    <div class="exercise-box">
+      <h4>📝 Exercise 1: Your Stakeholder Map</h4>
+      <p>Think of a coordination challenge in your current life — a workplace problem, a community issue, a family situation. Identify three to five stakeholders with genuinely different worldviews and motivations. For each, answer: why would they join a shared task if it advanced their specific authentic interests?</p>
+      <textarea class="journal-textarea" id="jt-stakeholders" placeholder="Stakeholder 1: [who they are, what they want, why they might join]&#10;Stakeholder 2: ...&#10;Stakeholder 3: ..." oninput="jSave('stakeholders',this.value)"></textarea>
+    </div>
+
+    <div class="exercise-box">
+      <h4>🌳 Exercise 2: Your Seven Trees</h4>
+      <p>What is the smallest, most concrete shared task you could propose — specific enough that people with incompatible motivations could advance it for their own authentic reasons, and auditable enough that everyone could see whether it succeeded?</p>
+      <textarea class="journal-textarea" id="jt-seventrees" placeholder="The shared task: ...&#10;Why a rights-based person might join: ...&#10;Why a relational person might join: ...&#10;Why a role-order person might join: ...&#10;The auditable outcome: ..." oninput="jSave('seventrees',this.value)"></textarea>
+    </div>
+
+    <div class="exercise-box">
+      <h4>🔍 Exercise 3: Your PRF as a Bridge</h4>
+      <p>Maathai's integrated PRF — spanning rural knowledge, scientific training, and political activism — made her uniquely suited to bridge incompatible stakeholder frameworks. What in your own assembly history and PRF gives you a unique bridging capacity? What communities or frameworks can you speak to authentically that most people can only translate?</p>
+      <textarea class="journal-textarea" id="jt-bridge" placeholder="My assembly history that crosses boundaries: ...&#10;The communities I can speak to authentically: ...&#10;The translation capacity I have that others don't: ..." oninput="jSave('bridge',this.value)"></textarea>
+    </div>
+
+    <div class="exercise-box">
+      <h4>🏛️ Exercise 4: Bootstrap Authority in Your Context</h4>
+      <p>Bootstrap authority means building legitimacy through demonstrated competence in advancing shared network goals — not waiting for formal authorization. Where in your current life are you waiting for permission that you could instead earn through demonstrated competence? What would the first proof of care look like — the small auditable experiment that demonstrates what is possible?</p>
+      <textarea class="journal-textarea" id="jt-bootstrap" placeholder="Where I'm waiting for permission: ...&#10;What demonstrated competence would look like: ...&#10;My first proof of care: ..." oninput="jSave('bootstrap',this.value)"></textarea>
+    </div>
+
+    <div class="exercise-box">
+      <h4>🌐 Exercise 5: Friction as the Cost of Coordination</h4>
+      <p>The simulation showed high friction in both phases — genuine worldview distance is real and does not disappear when coordination succeeds. But high friction did not prevent the Green Belt Movement from working. Identify a coordination challenge in your life where you have been avoiding action because of the friction involved. Is the shared task valuable enough to pay the friction cost? What would make the task concrete enough to attempt?</p>
+      <textarea class="journal-textarea" id="jt-friction" placeholder="The coordination I've been avoiding because of friction: ...&#10;The friction involved: ...&#10;Whether the shared task is worth it: ..." oninput="jSave('friction',this.value)"></textarea>
+    </div>
+
+    <div class="card card-green" style="margin-top:1.5rem">
+      <h4>💾 Export Your Work</h4>
+      <div class="btn-row">
+        <button class="btn btn-export" onclick="exportJournal()">📥 Download All Responses</button>
+        <button class="btn btn-primary" onclick="copyJournal()">📋 Copy to Clipboard</button>
+        <button class="btn btn-danger" onclick="clearJournal()">🗑️ Clear All</button>
+      </div>
+      <p style="margin-top:.75rem;font-size:.85rem;color:var(--muted)">To submit to Canvas: download and upload, or copy and paste into the submission box.</p>
+    </div>
+    <div id="exportPreview" style="display:none;margin-top:1.25rem;padding:1rem;background:var(--paper);border-radius:.5rem;border:1px solid var(--border)">
+      <pre id="exportContent" style="white-space:pre-wrap;font-family:'Courier New',monospace;font-size:.82rem;max-height:400px;overflow-y:auto"></pre>
+      <button class="btn btn-primary" onclick="document.getElementById('exportPreview').style.display='none'" style="margin-top:.75rem">Close</button>
+    </div>
+  </div>
+</div>
+
+<footer>Ethics Beyond Boundaries · Ethics Institute, Saint Petersburg College · Wangari Maathai & The Green Belt Movement</footer>
+
+<script>
+// ── PRF Loader ────────────────────────────────────────────
+const PRF = {
+  _fw:null,_tier:null,
+  FW:{
+    individual_rights:{name:'Individual / Rights-Based',icon:'⚖️',color:'#4a7fb5'},
+    relational_we:{name:'Relational / We-Centered',icon:'🤝',color:'#3a8a5c'},
+    hierarchical_role:{name:'Hierarchical / Role-Based',icon:'🏛️',color:'#8a6fb5'},
+    boundary_integrity:{name:'Boundary / Integrity-Centered',icon:'🛡️',color:'#c9a84c'},
+    custodial_stewardship:{name:'Custodial / Stewardship',icon:'🌱',color:'#4a9a7a'},
+  },
+  load(text){
+    try{
+      const p=JSON.parse(text);let f,a;
+      if(p.prf22?.moralFoundations){
+        const mf=p.prf22.moralFoundations,vals=p.prf22.values||{};
+        const atcfVal=(p.prf22.resilience||{}).ATCF||3;
+        const z=x=>(x-3.0);
+        f={CareWeight:z(mf.Care||3),FairnessWeight:z(mf.Fairness||3),
+           BindingWeight:(z(mf.Loyalty||3)+z(mf.Authority||3)+z(mf.Purity||3))/3,
+           IndividualizingWeight:(z(mf.Care||3)+z(mf.Fairness||3))/2,
+           Conservation:(z(mf.Authority||3)+z(mf.Purity||3))/2,
+           Openness:z(vals.Openness||3)};
+        const s=(5-atcfVal)/4;a={ConstraintSensitivity:s,DepletionSensitivity:s};
+      } else if(p.foundations&&p.atcf){f=p.foundations;a=p.atcf;
+      } else return{ok:false,error:'Unrecognised PRF format'};
+      const sc={
+        individual_rights:0.40*f.FairnessWeight+0.30*f.IndividualizingWeight-0.30*f.BindingWeight,
+        relational_we:0.40*f.CareWeight+0.30*f.IndividualizingWeight-0.10*f.BindingWeight,
+        hierarchical_role:0.40*f.BindingWeight-0.20*f.Openness-0.10*f.Conservation,
+        boundary_integrity:0.30*f.BindingWeight+0.40*f.Conservation-0.10*f.Openness,
+        custodial_stewardship:0.30*f.Conservation+0.20*f.BindingWeight+0.05,
+      };
+      this._fw=Object.entries(sc).sort((a,b)=>b[1]-a[1])[0][0];
+      const s=(a.ConstraintSensitivity+a.DepletionSensitivity)/2;
+      this._tier=s<0.20?'low':s<0.60?'medium':'high';
+      return{ok:true};
+    }catch(e){return{ok:false,error:e.message};}
+  },
+  isLoaded(){return this._fw!==null},
+  fw(){return this._fw},
+  fwName(){return this._fw?(this.FW[this._fw]?.name||''):''},
+  fwIcon(){return this._fw?(this.FW[this._fw]?.icon||''):''},
+  fwColor(){return this._fw?(this.FW[this._fw]?.color||'#166534'):'#166534'},
+  tier(){return this._tier},
+};
+
+document.getElementById('prfFileInput').addEventListener('change',function(){
+  const file=this.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const res=PRF.load(e.target.result);
+    const wrap=document.getElementById('prfStatusWrap');
+    if(res.ok){
+      wrap.innerHTML=`${PRF.fwIcon()} <strong style="color:${PRF.fwColor()}">${PRF.fwName()}</strong>`;
+      wrap.style.color=PRF.fwColor();
+      updatePRFReadings();
+    } else {
+      wrap.textContent=`Error: ${res.error}`;wrap.style.color='#f08080';
+    }
+  };reader.readAsText(file);
+});
+
+// ── PRF-specific Transfer readings ───────────────────────
+const PRF_READINGS = {
+  individual_rights:{
+    reading:`Your rights-based framework sees the Green Belt Movement as a case of epistemic justice achieved structurally — rural women gaining equal standing as environmental authorities whose testimony about land degradation carried the same weight as scientific data or government reports. The Movement didn't just plant trees; it restructured who counted as a legitimate knower about the environment. Your framework makes this immediately visible because equal epistemic standing is precisely what it is calibrated to detect — and to notice when it is present rather than absent.`,
+    growth:`Rights-based frameworks excel at identifying when equal standing is denied or granted. The growing edge here is the functional equivalence dimension: the Movement succeeded by allowing different stakeholders to plant trees for different rights-based and non-rights-based reasons simultaneously. Your framework may want everyone to share your rights-first motivation before coordination begins. The Maathai model shows that shared task does more coordination work than shared theory.`,
+    invitation:`Identify one situation where you have been waiting for others to recognize the same rights violation you see before you would collaborate with them. What would the concrete shared task look like that could advance the same goal without requiring that prior agreement?`
+  },
+  relational_we:{
+    reading:`Your relational framework sees the Green Belt Movement as the construction of a new form of community — one that could hold people together across genuine difference not through the warmth of personal relationship but through the structural warmth of shared work. The ubuntu-relational worldview in the simulation is most naturally suited to see what the Movement built: not just trees, but a network of mutual recognition that persisted because it was grounded in something concrete enough to be maintained when individual relationships frayed.`,
+    growth:`Your relational framework naturally sees what the network created and sustained. The growing edge is the capability-equivalence dimension: the Movement allowed people to contribute different things from different motivations. The relational instinct to ensure everyone is genuinely connected may sometimes underweight the structural insight that shared task coordinates even when genuine connection is absent.`,
+    invitation:`In a current coordination challenge, identify one person or group whose motivation for participating is completely different from yours. What is the concrete shared task you both could advance without needing to agree on why it matters?`
+  },
+  hierarchical_role:{
+    reading:`Your role-based framework sees the Green Belt Movement as a case of legitimate authority being constructed from the bottom up — and then overriding corrupt top-down authority through demonstrated competence. Maathai's network eventually had more legitimate authority than President Moi's government in the domain of environmental policy — not because she won an election, but because she built a network that demonstrably advanced the shared goal. Your framework is precisely calibrated to distinguish legitimate from illegitimate authority, which makes the bootstrap authority mechanism visible to you with particular clarity.`,
+    growth:`Your framework excels at recognizing legitimate versus illegitimate authority. The growing edge is tolerance for the messy period before bootstrap authority is established — when the network is building competence but not yet recognized. Hierarchical/role-based frameworks may be uncomfortable with the lack of formal authorization at the Movement's beginning. The Maathai model shows that this discomfort must be tolerated.`,
+    invitation:`Where in your current context is bootstrap authority being built — by you or by others? What demonstrated competence would establish that authority, and what small proof of care would begin the process?`
+  },
+  boundary_integrity:{
+    reading:`Your boundary/integrity framework sees the Green Belt Movement as a case where integrity was maintained across enormous institutional pressure to compromise. Maathai refused to frame the environmental problem as separate from political corruption, even when doing so would have been politically safer. She refused to accept the government's framing that the Uhuru Park construction was progress. She refused to soften her diagnosis of deforestation as a consequence of corrupt land-grabbing. Your framework makes these refusals immediately visible as integrity acts — the maintenance of categorical limits under pressure.`,
+    growth:`Your framework makes you excellent at identifying when categorical limits are being violated and holding them under pressure. The growing edge is the coordination dimension: the Movement needed people with very different boundary configurations — including people whose limits were much less rigid than Maathai's — to work alongside her. Building a network that includes people with different limits requires holding your own while respecting theirs.`,
+    invitation:`In a current coordination challenge, identify one limit you hold that others in the network do not share. What would it mean to build a structure that protects your limit while creating space for others' different configurations?`
+  },
+  custodial_stewardship:{
+    reading:`Your custodial framework sees the Green Belt Movement most clearly of all: 51 million trees as a gift to those who would come after, planted by people who understood themselves as stewards of an inheritance that was being destroyed. The Trans-Temporal simulation is the one that most directly models this generational vision: what does top-λ selection versus random selection produce in terms of what the next generation inherits? Maathai was running a generational stewardship project — every tree was a form of temporal justice.`,
+    growth:`Your framework gives you the strongest natural alignment with the long-horizon thinking the Movement required. The growing edge is the functional equivalence dimension: Maathai had to build a network that included people whose motivations were entirely short-horizon (firewood and water today) alongside people whose motivations were long-horizon (ecological restoration across decades). The custodial orientation may underweight what short-horizon motivations contribute to long-horizon goals.`,
+    invitation:`In a current stewardship situation, identify who has the short-horizon, immediately practical stake in the shared task. How could you design the task so that their practical motivation advances the long-horizon goal you are primarily oriented toward?`
+  }
+};
+
+function updatePRFReadings(){
+  if(!PRF.isLoaded())return;
+  const fw=PRF.fw();const data=PRF_READINGS[fw];
+  document.getElementById('prfIcon').textContent=PRF.fwIcon();
+  document.getElementById('prfFrameworkLabel').textContent=`${PRF.fwName()} · ${PRF.tier()} ATCF sensitivity`;
+  document.getElementById('prfReadingBox').style.borderLeftColor=PRF.fwColor();
+  document.getElementById('prfReadingText').textContent=data.reading;
+  document.getElementById('growthSubtitle').textContent=`${PRF.fwIcon()} ${PRF.fwName()} pathway`;
+  document.getElementById('growthContent').innerHTML=`
+    <div class="growth-pathway">
+      <div class="growth-pathway-label" style="color:${PRF.fwColor()}">${PRF.fwIcon()} Your ${PRF.fwName()} — Strength in Context</div>
+      <div class="growth-pathway-text">${data.reading.split('.').slice(0,2).join('.')+'.'}</div>
+    </div>
+    <div class="growth-pathway" style="border-color:var(--warn);background:#fff8f0">
+      <div class="growth-pathway-label" style="color:var(--warn)">Growing Edge</div>
+      <div class="growth-pathway-text">${data.growth}</div>
+      <div class="growth-pathway-invitation">Specific invitation: ${data.invitation}</div>
+    </div>`;
+  document.getElementById('growthInvitation').textContent=data.invitation;
+}
+
+// ── Tabs ─────────────────────────────────────────────────
+function showTab(name,btn){
+  document.querySelectorAll('.tab-pane').forEach(p=>{p.style.display='none';p.classList.remove('active')});
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  const pane=document.getElementById('tab-'+name);
+  pane.style.display='block';pane.classList.add('active');
+  if(btn)btn.classList.add('active');
+  if(name==='transfer')loadTransferFields();
+  if(name==='journal')loadJournalFields();
+}
+
+// ── UCP Simulation ────────────────────────────────────────
+const BACKEND='https://ucp-backend-4dig.onrender.com';
+let _currentPhase='phase1';
+let _results={};
+
+function selectPhase(phase){
+  _currentPhase=phase;
+  predUpdatePrompts_maathai(phase);
+  document.getElementById('btn-phase1').classList.toggle('active-run',phase==='phase1');
+  document.getElementById('btn-phase2').classList.toggle('active-run',phase==='phase2');
+  document.getElementById('phase-label').textContent=
+    phase==='phase1'?'Phase 1: Value-Agreement Attempt':'Phase 2: Shared-Task Coordination';
+  document.getElementById('ucpError').style.display='none';
+  // If this phase has already been completed, show its stored results immediately
+  if(_results[phase]){
+    renderUCPResult(_results[phase]);
+    document.getElementById('ucpRunBtn').innerHTML='↺ Re-run Simulation';
+  } else {
+    document.getElementById('ucpResult').style.display='none';
+    document.getElementById('ucpRunBtn').innerHTML='▶ Run Simulation';
+  }
+}
+
+const PHASE_CONFIGS={
+  phase1:{
+    // Value-agreement coordination: government-dominant, authority-weighted
+    // Models attempts to coordinate through shared ideology — fails because
+    // requires value agreement before action
+    // Phase 1: diverse agents trying to coordinate through value-agreement
+    // Moderate entropy — Kenya functions, people have real capability
+    // Low OS2 Bridge emerges from worldview diversity without shared task
+    scenario_name:'resource_scarcity',
+    num_agents:16,steps:8,seed:42,
+    scenario_physics:{
+      base_entropy:0.48,
+      base_stress:0.45,
+      block_fields:{care:-0.15,fairness:-0.40,community:-0.45,boundary:0.40}
+    },
+    worldview_distribution:{
+      role_order:0.50,sacred_boundary:0.20,
+      liberal_individualist:0.15,ubuntu_relational:0.10,indigenous_custodial:0.05
+    },
+    evidence_distribution:{
+      authority_weighted:0.55,tradition_weighted:0.20,
+      empirical_calibrated:0.15,alternative_facts:0.10
+    },
+  },
+  phase2:{
+    // Shared-task coordination: diverse-worldview, positive community block
+    // Models the actual Green Belt Movement — ubuntu-relational leads,
+    // all five worldviews active, shared task creates convergence
+    scenario_name:'baseline',
+    num_agents:16,steps:8,seed:42,
+    scenario_physics:{
+      base_entropy:0.38,
+      base_stress:0.40,
+      block_fields:{care:0.7,fairness:0.6,community:0.8,boundary:0.2}
+    },
+    worldview_distribution:{
+      ubuntu_relational:0.32,indigenous_custodial:0.25,
+      liberal_individualist:0.20,sacred_boundary:0.13,role_order:0.10
+    },
+    evidence_distribution:{
+      empirical_calibrated:0.35,tradition_weighted:0.35,
+      authority_weighted:0.18,alternative_facts:0.12
+    },
+  }
+};
+
+async function runSimulation(){
+  const btn=document.getElementById('ucpRunBtn');
+  btn.disabled=true;
+  btn.innerHTML='<span class="ucp-spinner"></span>Running simulation...';
+  document.getElementById('ucpResult').style.display='none';
+  document.getElementById('ucpError').style.display='none';
+
+  try{
+    const resp=await fetch(BACKEND+'/api/simulate/custom',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(PHASE_CONFIGS[_currentPhase])
+    });
+    if(!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const data=await resp.json();
+    _results[_currentPhase]=data;
+    renderResult(data);
+    if(_results.phase1&&_results.phase2) showComparison();
+  }catch(e){
+    document.getElementById('ucpError').style.display='block';
+    document.getElementById('ucpError').textContent=`Simulation error: ${e.message}. The backend may be starting up — wait 30 seconds and try again.`;
+  }
+  btn.disabled=false;btn.innerHTML=_results[_currentPhase]?'↺ Re-run Simulation':'▶ Run Simulation';
+}
+
+function vc(v,hi=true){
+  if(hi)return v>.60?'val-great':v>.40?'val-warn':'val-bad';
+  return v<.30?'val-great':v<.55?'val-warn':'val-bad';
+}
+
+function renderResult(data){
+  const m=data.metrics||{};
+  const raw=m.lambda_raw||0,perc=m.lambda_perceived||0;
+  const fric=m.friction||0,os2=m.os2_synergy||0;
+  const bridge=m.os2_synergy_bridge??os2;
+  const morph=m.morphic_suppression||0;
+  const gap=raw-perc;
+  const isPhase2=_currentPhase==='phase2';
+
+  document.getElementById('ucpMetrics').innerHTML=`
+    <div class="ucp-metric">
+      <div class="ucp-metric-label">λ Raw</div>
+      <div class="ucp-metric-value ${vc(raw)}">${raw.toFixed(3)}</div>
+      <div class="ucp-metric-phrase">${raw>.60?'High capacity':raw>.35?'Moderate':'Low capacity'}</div>
+    </div>
+    <div class="ucp-metric">
+      <div class="ucp-metric-label">λ Perceived</div>
+      <div class="ucp-metric-value ${vc(perc)}">${perc.toFixed(3)}</div>
+      <div class="ucp-metric-phrase">${perc>.60?'Voice intact':perc>.35?'Partial voice':'Voice suppressed'}</div>
+    </div>
+    <div class="ucp-metric">
+      <div class="ucp-metric-label">Suppression Gap</div>
+      <div class="ucp-metric-value ${vc(gap,false)}">${(gap*100).toFixed(1)}%</div>
+      <div class="ucp-metric-phrase">${gap>.15?'Large gap':gap>.06?'Moderate gap':'Minimal gap'}</div>
+    </div>
+    <div class="ucp-metric">
+      <div class="ucp-metric-label">OS2 Bridge</div>
+      <div class="ucp-metric-value ${vc(bridge)}">${bridge.toFixed(3)}</div>
+      <div class="ucp-metric-phrase">${bridge>.55?'Cross-PRF converging':bridge>.35?'Partial bridge':'Frameworks siloed'}</div>
+    </div>
+    <div class="ucp-metric">
+      <div class="ucp-metric-label">Friction</div>
+      <div class="ucp-metric-value ${vc(fric,false)}">${fric.toFixed(3)}</div>
+      <div class="ucp-metric-phrase">Translation cost</div>
+    </div>
+    <div class="ucp-metric">
+      <div class="ucp-metric-label">Morphic Supp.</div>
+      <div class="ucp-metric-value" style="color:#e879f9">${morph.toFixed(3)}</div>
+      <div class="ucp-metric-phrase">${morph>.10?'Self-censorship building':morph>.04?'Emerging':isPhase2?'Low — task is clear':'Early stages'}</div>
+    </div>`;
+
+  const pct=v=>`${Math.round(v*100)}%`;
+  document.getElementById('ucpBars').innerHTML=`
+    <div class="ucp-bar-section">
+      <div style="font-size:.7rem;font-family:'Courier New',monospace;text-transform:uppercase;letter-spacing:.06em;opacity:.55;margin-bottom:.6rem">Key metrics — what the ${isPhase2?'shared-task':'value-agreement'} structure produces</div>
+      <div class="ucp-bar-row"><span class="ucp-bar-name">λ Raw</span><div class="ucp-bar-track"><div class="ucp-bar-fill fill-raw" style="width:${pct(raw)}"></div></div><span class="ucp-bar-num">${raw.toFixed(2)}</span></div>
+      <div class="ucp-bar-row"><span class="ucp-bar-name">λ Perceived</span><div class="ucp-bar-track"><div class="ucp-bar-fill fill-perc" style="width:${pct(perc)}"></div></div><span class="ucp-bar-num">${perc.toFixed(2)}</span></div>
+      <div class="ucp-bar-row"><span class="ucp-bar-name">OS2 Bridge</span><div class="ucp-bar-track"><div class="ucp-bar-fill fill-bridge" style="width:${pct(bridge)}"></div></div><span class="ucp-bar-num">${bridge.toFixed(2)}</span></div>
+      <div class="ucp-bar-row"><span class="ucp-bar-name">Friction</span><div class="ucp-bar-track"><div class="ucp-bar-fill fill-fric" style="width:${pct(fric)}"></div></div><span class="ucp-bar-num">${fric.toFixed(2)}</span></div>
+    </div>`;
+
+  const narrative=isPhase2
+    ? `Phase 2 — Shared-task coordination: OS2 Bridge = ${bridge.toFixed(3)}. When the Green Belt Movement structure is active — ubuntu-relational leading, community block strongly positive, concrete task available — different-worldview agents begin converging on similar felt coordination despite their genuine worldview differences. The OS2 Bridge measures this convergence: not agreement, but the functional alignment of different capabilities toward the same goal. Notice that friction remains — the p-adic distance between ubuntu-relational and role-order agents is real and does not disappear when the shared task is present. The insight is not that friction disappears but that the shared task is worth paying the friction cost.`
+    : `Phase 1 — Value-agreement attempt: OS2 Bridge = ${bridge.toFixed(3)}. When coordination requires value agreement before action can begin, the high role_order dominance and authority-weighted evidence environment systematically excludes frameworks that cannot speak the dominant language. The community block suppression (${(PHASE_CONFIGS.phase1.scenario_physics.block_fields.community).toFixed(1)}) models the institutional environment that prevents the relational coordination network from forming. Different-worldview groups cannot hear each other's capabilities as complementary — they experience each other as obstacles to agreement.`;
+
+  document.getElementById('ucpNarrative').textContent=narrative;
+  document.getElementById('ucpResult').style.display='block';
+  predUnlockStage2_maathai();
+  renderMaathaiSSQ(_currentPhase);
+  // Show next-phase prompt after Phase 1, hide it after Phase 2
+  const prompt = document.getElementById('nextPhasePrompt');
+  if (prompt) prompt.style.display = _currentPhase === 'phase1' ? 'block' : 'none';
+  // Update side-by-side panel
+  renderSxS();
+}
+
+function showComparison(){
+  const m1=_results.phase1?.metrics||{};
+  const m2=_results.phase2?.metrics||{};
+  const bridgeDiff=((m2.os2_synergy_bridge||0)-(m1.os2_synergy_bridge||0));
+  const morphDiff=((m1.morphic_suppression||0)-(m2.morphic_suppression||0));
+  const rawDiff=((m2.lambda_raw||0)-(m1.lambda_raw||0));
+  document.getElementById('comparisonText').innerHTML=`
+    <strong>OS2 Bridge:</strong> Phase 1 = ${(m1.os2_synergy_bridge||0).toFixed(3)} → Phase 2 = ${(m2.os2_synergy_bridge||0).toFixed(3)} (${bridgeDiff>=0?'+':''}${bridgeDiff.toFixed(3)})<br>
+    <strong>λ Raw:</strong> Phase 1 = ${(m1.lambda_raw||0).toFixed(3)} → Phase 2 = ${(m2.lambda_raw||0).toFixed(3)} (${rawDiff>=0?'+':''}${rawDiff.toFixed(3)})<br>
+    <strong>Morphic suppression:</strong> Phase 1 = ${(m1.morphic_suppression||0).toFixed(3)} → Phase 2 = ${(m2.morphic_suppression||0).toFixed(3)} (${morphDiff>=0?'−':'+'}${Math.abs(morphDiff).toFixed(3)} ${morphDiff>=0?'lower in Phase 2':'higher in Phase 2'})<br>
+    <br><em>${bridgeDiff>0.05
+      ? 'The shared-task structure produced meaningfully higher OS2 Bridge — different frameworks converging without agreeing. This is functional equivalence made structurally visible.'
+      : bridgeDiff>0
+      ? 'Some increase in OS2 Bridge under shared-task structure. The coordination improvement is present but modest in this run.'
+      : 'Run the simulation multiple times with different seeds to see the pattern across stochastic variation.'}</em>`;
+  document.getElementById('comparisonResult').style.display='block';
+}
+
+// ── Transfer localStorage ─────────────────────────────────
+const PREFIX='maathai_transfer_';
+function tSave(key,val){
+  try{localStorage.setItem(PREFIX+key,val);
+    const si=document.getElementById('tsi-'+key);
+    if(si){si.classList.add('show');setTimeout(()=>si.classList.remove('show'),2000);}
+  }catch(e){}
+}
+function tLoad(key){try{return localStorage.getItem(PREFIX+key)||'';}catch(e){return '';}}
+function loadTransferFields(){
+  ['prf','sage','abcd','learned','growth','final'].forEach(k=>{
+    const el=document.getElementById('ta-'+k);if(el)el.value=tLoad(k);
+  });
+}
+
+// ── Journal localStorage ──────────────────────────────────
+const JPREFIX='maathai_journal_';
+function jSave(key,val){try{localStorage.setItem(JPREFIX+key,val);}catch(e){}}
+function jLoad(key){try{return localStorage.getItem(JPREFIX+key)||'';}catch(e){return '';}}
+function loadJournalFields(){
+  ['stakeholders','seventrees','bridge','bootstrap','friction'].forEach(k=>{
+    const el=document.getElementById('jt-'+k);if(el)el.value=jLoad(k);
+  });
+}
+
+// ── Export ────────────────────────────────────────────────
+function buildExportText(){
+  const date=new Date().toLocaleDateString();
+  let out=`WANGARI MAATHAI & THE GREEN BELT MOVEMENT — ETHICS JOURNAL\nDate: ${date}\nStudent: [YOUR NAME]\n\n`;
+  out+=`EXERCISE 1: STAKEHOLDER MAP\n${jLoad('stakeholders')||'[not completed]'}\n\n`;
+  out+=`EXERCISE 2: YOUR SEVEN TREES\n${jLoad('seventrees')||'[not completed]'}\n\n`;
+  out+=`EXERCISE 3: YOUR PRF AS A BRIDGE\n${jLoad('bridge')||'[not completed]'}\n\n`;
+  out+=`EXERCISE 4: BOOTSTRAP AUTHORITY\n${jLoad('bootstrap')||'[not completed]'}\n\n`;
+  out+=`EXERCISE 5: FRICTION AS COST\n${jLoad('friction')||'[not completed]'}\n\n`;
+  out+=`TRANSFER — PRF READING\n${tLoad('prf')||'[not completed]'}\n\n`;
+  out+=`TRANSFER — SAGE\n${tLoad('sage')||'[not completed]'}\n\n`;
+  out+=`TRANSFER — ABCD\n${tLoad('abcd')||'[not completed]'}\n\n`;
+  out+=`TRANSFER — WHAT I LEARNED\n${tLoad('learned')||'[not completed]'}\n\n`;
+  out+=`TRANSFER — GROWTH PATHWAY\n${tLoad('growth')||'[not completed]'}\n\n`;
+  out+=`TRANSFER — YOUR SEVEN TREES (final)\n${tLoad('final')||'[not completed]'}\n`;
+  return out;
+}
+function exportJournal(){
+  const txt=buildExportText();
+  const blob=new Blob([txt],{type:'text/plain'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download='Maathai_GreenBelt_Journal.txt';
+  document.body.appendChild(a);a.click();
+  document.body.removeChild(a);URL.revokeObjectURL(url);
+}
+function copyJournal(){
+  const txt=buildExportText();
+  if(navigator.clipboard){navigator.clipboard.writeText(txt).catch(()=>fallbackCopy(txt));}
+  else fallbackCopy(txt);
+  document.getElementById('exportContent').textContent=txt;
+  document.getElementById('exportPreview').style.display='block';
+}
+function fallbackCopy(txt){
+  const ta=document.createElement('textarea');ta.value=txt;
+  ta.style.position='fixed';ta.style.opacity='0';
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy');}catch(e){}
+  document.body.removeChild(ta);
+}
+function clearJournal(){
+  if(!confirm('Clear all saved responses?'))return;
+  ['stakeholders','seventrees','bridge','bootstrap','friction'].forEach(k=>
+    localStorage.removeItem(JPREFIX+k));
+  ['prf','sage','abcd','learned','growth','final'].forEach(k=>
+    localStorage.removeItem(PREFIX+k));
+  location.reload();
+}
+
+
+// ── Side-by-Side Comparison ───────────────────────────────
+function renderSxS() {
+  const PHASES = ['phase1','phase2'];
+  const LABELS = {phase1:'Phase 1: Value-Agreement', phase2:'Phase 2: Shared-Task'};
+  const COLORS = {phase1:'#f08080', phase2:'#7fd8a8'};
+  const METRICS = [
+    {key:'lambda_raw',          label:'λ Raw',         hi:true,  desc:'Coordination capacity available'},
+    {key:'lambda_perceived',    label:'λ Perceived',   hi:true,  desc:'Coordination reaching decisions'},
+    {key:'os2_synergy_bridge',  label:'OS2 Bridge',    hi:true,  desc:'Cross-worldview convergence'},
+    {key:'friction',            label:'Friction',      hi:false, desc:'Translation cost'},
+    {key:'morphic_suppression', label:'Morphic Supp.', hi:false, desc:'Learned self-censorship'},
+  ];
+  const gv = (p,k) => { const m=_results[p]?.metrics||{}; return k==='os2_synergy_bridge'?(m.os2_synergy_bridge??m.os2_synergy??0):(m[k]||0); };
+  if(!PHASES.some(p=>_results[p])) return;
+
+  let html = `<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:420px">`;
+  html += `<tr><td style="width:38%;padding:.4rem .6rem;font-size:.7rem;font-family:'Courier New',monospace;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.07em">Metric</td>`;
+  PHASES.forEach(p => {
+    const d = !!_results[p];
+    html += `<td style="width:31%;padding:.4rem .5rem;text-align:center"><div style="font-size:.73rem;font-family:'Courier New',monospace;font-weight:700;color:${d?COLORS[p]:'rgba(255,255,255,.2)'}">${LABELS[p]}</div></td>`;
+  });
+  html += `</tr>`;
+
+  METRICS.forEach(m => {
+    html += `<tr style="border-top:1px solid rgba(255,255,255,.07)">`;
+    html += `<td style="padding:.5rem .6rem"><div style="font-size:.78rem;font-family:'Courier New',monospace;color:rgba(255,255,255,.7)">${m.label}</div><div style="font-size:.66rem;color:rgba(255,255,255,.32);margin-top:.1rem">${m.desc}</div></td>`;
+    PHASES.forEach(p => {
+      const d = !!_results[p];
+      const val = d ? gv(p,m.key) : null;
+      const pct = d ? Math.round(val*100) : 0;
+      const nc = d ? (m.hi?(val>.60?'#7fd8a8':val>.35?'#f5c842':'#f08080'):(val<.30?'#7fd8a8':val<.55?'#f5c842':'#f08080')) : 'rgba(255,255,255,.2)';
+      html += `<td style="padding:.45rem .5rem;text-align:center">`;
+      if (d) {
+        html += `<div style="font-size:1.12rem;font-weight:700;font-family:'Courier New',monospace;color:${nc};line-height:1.1">${val.toFixed(3)}</div>`;
+        html += `<div style="margin:.25rem auto 0;width:76%;height:6px;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden"><div style="height:100%;width:${pct}%;background:${COLORS[p]};border-radius:3px;transition:width 1s ease"></div></div>`;
+      } else {
+        html += `<div style="font-size:.8rem;color:rgba(255,255,255,.2);font-style:italic">—</div>`;
+      }
+      html += `</td>`;
+    });
+    html += `</tr>`;
+  });
+  html += `</table></div>`;
+
+  if (_results.phase1 && _results.phase2) {
+    const bd = gv('phase2','os2_synergy_bridge') - gv('phase1','os2_synergy_bridge');
+    const md = gv('phase1','morphic_suppression') - gv('phase2','morphic_suppression');
+    const fd = gv('phase1','friction') - gv('phase2','friction');
+    const s = v => v>=0?'+':'';
+    const anns = [
+      { color:'#7fd8a8', label:'OS2 Bridge — The Key Comparison',
+        text:`Phase 1: ${gv('phase1','os2_synergy_bridge').toFixed(3)} → Phase 2: ${gv('phase2','os2_synergy_bridge').toFixed(3)} (${s(bd)}${bd.toFixed(3)}). ${bd>0.04?'Shared-task structure produced meaningfully higher cross-worldview convergence — functional equivalence measured.':bd>0?'Positive shift directionally consistent with the shared-task argument.':'Run both phases again with a different seed to explore stochastic variation.'}` },
+      { color:'#f5c842', label:'Morphic Suppression — Value-Agreement vs Shared Task',
+        text:`Phase 1: ${gv('phase1','morphic_suppression').toFixed(3)} → Phase 2: ${gv('phase2','morphic_suppression').toFixed(3)}. ${md>0.01?'Lower by '+md.toFixed(3)+' under shared-task structure — the concrete task opens a consistent path for different capabilities to contribute.':'Similar across both phases — base entropy is dominating this run; the architectural difference appears more in the Bridge metric.'}` },
+      { color:'#f08080', label:'Friction — What Does Not Disappear',
+        text:`Phase 1: ${gv('phase1','friction').toFixed(3)} → Phase 2: ${gv('phase2','friction').toFixed(3)}. ${Math.abs(fd)<0.06?'Friction is similar across both phases — as expected. Genuine worldview distance does not dissolve when a shared task is present. The Movement succeeded by making the task worth paying the friction cost, not by eliminating the cost.':'Some friction reduction, but genuine worldview distance persists.'}` }
+    ];
+    html += `<div style="margin-top:1.1rem;display:flex;flex-direction:column;gap:.6rem">`;
+    anns.forEach(a => {
+      html += `<div style="background:rgba(255,255,255,.05);border-left:3px solid ${a.color};border-radius:0 .4rem .4rem 0;padding:.65rem .875rem">`;
+      html += `<div style="font-size:.7rem;font-family:'Courier New',monospace;text-transform:uppercase;letter-spacing:.08em;color:${a.color};font-weight:700;margin-bottom:.22rem">${a.label}</div>`;
+      html += `<div style="font-size:.83rem;color:rgba(255,255,255,.72);line-height:1.55">${a.text}</div>`;
+      html += `</div>`;
+    });
+    html += `</div>`;
+  }
+  document.getElementById('sxsBody').innerHTML = html;
+}
+
+// ── Prediction Panel ──────────────────────────────────────────
+const PRED_PROMPTS_MAATHAI = {
+  "phase1": {
+    "_default": "Phase 1 models the value-agreement attempt \u2014 five stakeholder groups with incompatible worldviews trying to coordinate by first reaching consensus on why trees matter. Entropy 0.65, stress 0.55, community block \u22120.60 \u2014 coordination is being attempted but the structural conditions are not favourable. What do you predict happens to the OS2 Bridge and morphic suppression? Write your specific prediction before running Phase 1.",
+    "individual_rights": "Your rights-based framework will immediately see the epistemic justice dimension: the five groups do not have equal standing as environmental authorities \u2014 traditional knowledge, scientific expertise, and religious authority are weighted differently. What do you predict Phase 1's value-agreement attempt produces for the OS2 Bridge when epistemic standing is unequal across groups? Write before running.",
+    "relational_we": "Your relational framework is most sensitive to whether the coordination attempt builds genuine mutual recognition or produces a surface agreement that leaves relational distance intact. What do you predict Phase 1's ubuntu-relational agents produce in terms of OS2 Bridge when they are required to agree on values before acting together? Does forced value-agreement build or damage the relational network? Write before running.",
+    "hierarchical_role": "Your role-based framework will see the authority question immediately: who has legitimate standing to define what the trees mean and why planting them matters? When role_order agents (30% of the population) encounter ubuntu_relational agents (28%) in a value-agreement process, what do you predict happens to coordination capacity? Write your prediction before running.",
+    "boundary_integrity": "Your boundary/integrity framework will notice that Phase 1 requires groups to reach value agreement \u2014 which means potentially compromising categorical commitments in order to find common ground. What do you predict happens to morphic suppression when agents with high boundary-integrity are asked to dilute their framework to achieve consensus? Write before running.",
+    "custodial": "Your custodial framework is sensitive to whether coordination serves the long-term stewardship of what matters, or produces short-term agreement that undermines sustainable practice. What do you predict Phase 1's value-agreement attempt produces for long-arc coordination capacity \u2014 OS2 Bridge across the full run? Write your prediction before running."
+  },
+  "phase2": {
+    "_default": "Phase 2 models the shared-task coordination \u2014 the same five groups, now organized around a concrete shared task (tree planting) rather than value agreement. Entropy 0.38, all block fields positive. Based on what Phase 1 produced, what do you now predict Phase 2 will show for OS2 Bridge and morphic suppression? Write before running.",
+    "individual_rights": "Phase 1 likely showed that value-agreement fails when epistemic standing is unequal. Phase 2 uses a concrete shared task instead \u2014 which bypasses the standing question. What do you predict happens to the OS2 Bridge when the shared task replaces value-consensus as the coordination mechanism? Does removing the standing requirement change the Bridge? Write before running.",
+    "relational_we": "Your relational framework predicts that shared action builds the mutual recognition that forced value-agreement cannot produce. With the concrete shared task now active and community block +0.80: what specific Bridge value do you predict Phase 2 produces compared to Phase 1? Write a number range before running.",
+    "hierarchical_role": "Phase 2 establishes Maathai's bootstrap authority \u2014 legitimacy through demonstrated competence in the shared task rather than through formal role assignment. Your role-based framework will want to know: does the OS2 Bridge rise when authority is earned through the task rather than assigned before it? Write your prediction before running.",
+    "boundary_integrity": "Phase 2 removes the value-compromise requirement. Groups can plant trees for their own reasons without diluting their framework. Your boundary/integrity framework predicts this should reduce morphic suppression relative to Phase 1 \u2014 because agents no longer face the suppression of their categorical commitments. Predict the morphic suppression value for Phase 2 relative to Phase 1. Write before running.",
+    "custodial": "The shared task \u2014 planting trees \u2014 is the most custodial possible act: something that produces its value across decades, for those who come after. Your custodial framework should feel most at home in Phase 2. What do you predict happens to the forward-pull orientation of custodial agents when the task is inherently transgenerational? Write before running."
+  }
+};
+
+const PRED_STAGE_CONFIGS_MAATHAI = {
+  pred: {
+    s2: "After you run the simulation, compare your prediction to the results. Which metric produced the largest gap between what you predicted and what the simulation showed? What does that gap reveal about what your generative model expected — but the structural configuration did not confirm?",
+    s3: "If you had inhabited this structure — not the historical figure, but you, with your specific PRF — which parameter would have been hardest on your specific generative model? Which cognitive scaffold would this structure have dismantled first for you personally?"
+  }
+};
+
+function predGetPrompt_maathai(runKey){
+  const map = PRED_PROMPTS_MAATHAI;
+  const prompts = map[runKey] || {};
+  let fw = 'unknown';
+  try{ fw = localStorage.getItem('d1_prf_fw') || localStorage.getItem('prf_framework') || 'unknown'; }catch(e){}
+  return prompts[fw] || prompts['_default'] || 'Before running the simulation, write your specific prediction about what it will show.';
+}
+
+function predUpdatePrompts_maathai(runKey){
+  const prompt = predGetPrompt_maathai(runKey);
+  const el = document.getElementById('pred-prompt-pred');
+  if(el) el.textContent = prompt;
+  // Load saved values
+  ['pred-pred', 'pred-gap', 'pred-inhabit'].forEach(k => {
+    const full = 'maathai_' + runKey + '_' + k;
+    const ta = document.getElementById('pred-ta-' + k.replace('pred-',''));
+    try{ if(ta) ta.value = localStorage.getItem(full) || ''; }catch(e){}
+  });
+  // Lock stage 2 and 3 if stage 1 is empty
+  predCheckLocks_maathai(runKey);
+}
+
+function predCheckLocks_maathai(runKey){
+  const s1val = (document.getElementById('pred-ta-pred')?.value||'').trim();
+  const s2val = (document.getElementById('pred-ta-gap')?.value||'').trim();
+  const s2stage = document.getElementById('pred-stage-gap');
+  const s3stage = document.getElementById('pred-stage-inhabit');
+  if(s2stage){
+    s2stage.classList.toggle('pred-stage-locked', s1val.length < 20);
+    const note2 = document.getElementById('unlock-note-gap');
+    if(note2) note2.style.display = s1val.length < 20 ? 'block' : 'none';
+  }
+  if(s3stage){
+    s3stage.classList.toggle('pred-stage-locked', s2val.length < 20);
+    const note3 = document.getElementById('unlock-note-inhabit');
+    if(note3) note3.style.display = s2val.length < 20 ? 'block' : 'none';
+  }
+}
+
+function predSave(appId, stageId, val){
+  const runKey = predGetRunKey_maathai();
+  const storageKey = appId + '_' + runKey + '_pred-' + stageId;
+  try{ localStorage.setItem(storageKey, val); }catch(e){}
+  const sv = document.getElementById('pred-sv-' + stageId);
+  if(sv){ sv.classList.add('show'); setTimeout(()=>sv.classList.remove('show'),2000); }
+  predCheckLocks_maathai(runKey);
+}
+
+function predUnlockStage2_maathai(){
+  // Called after simulation results render
+  const runKey = predGetRunKey_maathai();
+  const s2stage = document.getElementById('pred-stage-gap');
+  const el2 = document.getElementById('pred-prompt-gap');
+  if(el2) el2.textContent = "Compare your prediction (Stage 1) to the simulation results. Which metric showed the largest gap between what you predicted and what the structure produced? What does that gap reveal about what your generative model expected — that the structural configuration did not confirm?";
+  const savedGap = (() => { try{ return localStorage.getItem('maathai_'+runKey+'_pred-gap')||''; }catch(e){return '';} })();
+  const taGap = document.getElementById('pred-ta-gap');
+  if(taGap && !taGap.value) taGap.value = savedGap;
+  if(s2stage) s2stage.classList.remove('pred-stage-locked');
+  const note2 = document.getElementById('unlock-note-gap');
+  if(note2) note2.style.display = 'none';
+  predCheckLocks_maathai(runKey);
+  // Scroll prediction panel into view gently
+  const panel = document.getElementById('predPanel');
+  if(panel) setTimeout(()=>panel.scrollIntoView({behavior:'smooth',block:'nearest'}), 800);
+}
+
+function predLoadInhabit_maathai(){
+  const runKey = predGetRunKey_maathai();
+  const el3 = document.getElementById('pred-prompt-inhabit');
+  if(el3) el3.textContent = "If you had inhabited this structure — not the historical figure, but you, with your specific PRF — which structural parameter would have been hardest on your generative model? Which cognitive scaffold would this configuration have dismantled first for you? How does your PRF's precision-weighting determine where the pressure hits hardest?";
+  const savedInh = (() => { try{ return localStorage.getItem('maathai_'+runKey+'_pred-inhabit')||''; }catch(e){return '';} })();
+  const taInh = document.getElementById('pred-ta-inhabit');
+  if(taInh && !taInh.value) taInh.value = savedInh;
+  const s3stage = document.getElementById('pred-stage-inhabit');
+  if(s3stage) s3stage.classList.remove('pred-stage-locked');
+  const note3 = document.getElementById('unlock-note-inhabit');
+  if(note3) note3.style.display = 'none';
+}
+
+function predBuildExport_maathai(runKey){
+  const get = k => { try{ return localStorage.getItem('maathai_'+runKey+'_pred-'+k)||'[not completed]'; }catch(e){return '[not completed]';} };
+  return '\n═══════════════════════\nPREDICTION PANEL — ' + runKey.toUpperCase() + '\n═══════════════════════\n' +
+    'Stage 1 — My Prediction:\n' + get('pred') + '\n\n' +
+    'Stage 2 — Gap Analysis:\n' + get('gap') + '\n\n' +
+    'Stage 3 — Inhabitation Bridge:\n' + get('inhabit') + '\n';
+}
+
+function predGetRunKey_maathai(){
+  return typeof _currentPhase !== 'undefined' ? _currentPhase : 'phase1';
+}
+
+
+// ── Chapter 3 prediction retrieval ───────────────────────
+(function loadCh3Pred(){
+  try{
+    const pred = localStorage.getItem('ch3_cq5') || '';
+    const el = document.getElementById('ch3PredText');
+    const wrapper = document.getElementById('ch3PredDisplay');
+    if(el && wrapper && pred.trim()){
+      el.textContent = pred;
+      wrapper.style.display = 'block';
+    }
+  }catch(e){}
+})();
+
+// ── Maathai MCQ data ──────────────────────────────────────
+const MAATHAI_SSQ = {
+  'phase1': {
+    title: 'What This Simulation Shows — Phase 1: The Value-Agreement Attempt',
+    questions: [
+      {
+        text: 'Phase 1 produces moderate λ Raw but low-to-moderate OS2 Bridge despite the agents having real capability. What structural mechanism explains the low Bridge?',
+        options: [
+          'The agents in Phase 1 do not have enough capability to coordinate effectively.',
+          'The five worldview groups have no common interest and fundamentally cannot work together.',
+          'The coordination architecture requires value agreement before action — and genuine worldview diversity cannot produce value agreement. The different frameworks are operating in parallel without converging, not because the agents lack capability or goodwill, but because no shared task is creating the structural conditions for convergent outcomes.',
+          'Phase 1 has higher entropy than Phase 2, which is why coordination fails.'
+        ],
+        correct: 2,
+        feedback: {
+          correct: 'Exactly right. This is the OS1 trap made visible. λ Raw is moderate — the agents have real capability and the environment is functional. The problem is not capability. The problem is the coordination architecture: when agents must agree on values before acting, genuine worldview diversity produces parallel operation rather than convergence. Each framework is operating according to its own logic, producing outputs that do not connect to the others\' outcomes. The shared task is the structural mechanism that changes this in Phase 2 — not value agreement, but functional equivalence through compatible capabilities.',
+          wrong: [
+            'Phase 1 agents have the same capabilities as Phase 2 agents — the simulation uses identical worldview distributions in both phases. λ Raw being moderate confirms that structural capacity exists. The gap is not about capability. It is about the coordination architecture failing to channel those capabilities toward convergent outcomes.',
+            'This framing treats the worldview difference as inherently preventing coordination — which is the assumption Phase 2 directly refutes. The same five groups produce dramatically different OS2 Bridge in Phase 2. The difference is not the groups. It is the structural conditions that channel their capabilities. Genuine worldview diversity can produce extraordinary coordination when the shared task creates compatible contributions.',
+            null,
+            'The entropy difference between Phase 1 (0.48) and Phase 2 (0.38) is real but secondary. The primary structural variable is the block field configuration — Phase 2\'s positive care, community, and fairness fields model what the shared task provides: rewarding every framework\'s contribution simultaneously. The entropy reduction matters but it is not the primary mechanism producing the OS2 Bridge difference.'
+          ]
         }
-
-        async function loadData() {
-            const [scenariosResp, frameworksResp] = await Promise.all([
-                fetch('/api/scenarios'),
-                fetch('/api/frameworks')
-            ]);
-            scenarios = await scenariosResp.json();
-            frameworks = await frameworksResp.json();
-            renderScenarios();
-            renderFrameworks();
+      },
+      {
+        text: 'Which of these best describes what friction means in Phase 1 — and what it tells you about the agents?',
+        options: [
+          'High friction means the agents are hostile to each other and the coordination is failing completely.',
+          'High friction is evidence of genuine worldview diversity — it is the translation cost of five frameworks trying to communicate across real difference. It is not a sign of failure. It is a sign that the diversity is authentic.',
+          'Friction should be zero in a well-functioning diverse organization.',
+          'High friction means morphic suppression will build rapidly and agents will stop trying.'
+        ],
+        correct: 1,
+        feedback: {
+          correct: 'Yes. Friction in the simulation measures the translation cost of genuine worldview diversity — how much effort it takes for different frameworks to communicate effectively enough to act together. High friction in Phase 1 tells you the five groups have genuinely different frameworks, genuinely different ways of understanding the problem, genuinely different priorities. This is information, not failure. The question is whether the coordination architecture provides a shared task that makes the friction cost worth paying. Phase 1 does not. Phase 2 does. Notice: friction does not disappear in Phase 2. The same diversity is present. What changes is whether the friction produces convergence.',
+          wrong: [
+            'High friction is not the same as hostility. The Green Belt Movement\'s five stakeholder groups were not hostile to each other — they simply had incompatible ultimate values and different primary motivations. Friction is the structural measure of how much translation work genuine diversity requires. It is consistent with mutual respect, shared commitment to the concrete task, and ultimately productive coordination.',
+            null,
+            'Zero friction in a diverse organization almost always means one of two things: the diversity is being suppressed (one framework is dominant and others are self-censoring) or the diversity is superficial (people appear different but share the same underlying framework). Genuine diversity produces genuine friction. The goal is not to eliminate friction but to ensure the coordination is worth the friction cost.',
+            'Friction and morphic suppression are related but distinct. Morphic suppression builds when contributions consistently fail to reach outcomes — when the predictive machinery learns futility. High friction does not automatically produce morphic suppression. If the shared task is present and contributions are reaching outcomes through the friction, agents learn that the effort is worth making.'
+          ]
         }
-
-        function renderScenarios() {
-            const grid = document.getElementById('scenarioGrid');
-            grid.innerHTML = scenarios.map((s, idx) => `
-                <div class="scenario-card" onclick="selectScenario(${idx})">
-                    <h3>${s.name}</h3>
-                    <p>${s.context.substring(0, 100)}... <strong style="color:#3498db;">Click to read more</strong></p>
-                </div>
-            `).join('');
+      }
+    ]
+  },
+  'phase2': {
+    title: 'What This Simulation Shows — Phase 2: Functional Equivalence in Operation',
+    questions: [
+      {
+        text: 'Phase 2 shows high OS2 Bridge AND high friction simultaneously. Most students initially predict that this is impossible — that high friction means low coordination. What structural explanation makes both high simultaneously?',
+        options: [
+          'The five groups secretly agreed on their values during Phase 1 and are now acting on that agreement.',
+          'The simulation has an error — high friction and high OS2 Bridge genuinely cannot coexist.',
+          'The positive block fields in Phase 2 model what the concrete shared task provides: it rewards every framework\'s contribution simultaneously, making the friction cost worth paying. Different reasons, same trees. The groups do not need to agree — they need a task that makes their different capabilities compatible contributions to the same outcome.',
+          'Phase 2 uses fewer agents, so coordination is easier.'
+        ],
+        correct: 2,
+        feedback: {
+          correct: 'Exactly. This is functional equivalence in operation — the most structurally important result in the simulation suite. The five groups have the same incompatible ultimate values in Phase 2 as in Phase 1. The friction is real: it still takes effort to coordinate across five genuinely different frameworks. What changes is the block field configuration: care +0.55, community +0.65, fairness +0.45 model what the concrete shared task provides structurally — every framework\'s contribution is being rewarded simultaneously through the practice. The rural woman\'s ecological knowledge, the conservationist\'s biodiversity focus, the feminist\'s empowerment mission, the democratic activist\'s anti-authoritarian energy — the tree-planting practice produces outcomes each framework values through its own capabilities. Different reasons. Same trees. The friction is worth paying because the convergence is real.',
+          wrong: [
+            'No value agreement occurred between phases. The worldview distribution is identical — same five groups, same proportions, same incompatible ultimate values. What changed is the structural conditions, not the agents\' beliefs. This is the chapter\'s central demonstration: the people are the same, the structure is different, the structure is the variable.',
+            null,
+            'Both phases use the same 16 agents with the same worldview distribution. The difference is entirely in the structural parameters — entropy, stress, and block fields. The simulation is designed to isolate the structural variable by holding everything else constant.',
+            'Phase 2 uses the same 16 agents. The parameter that changes is the block field configuration, not the agent count. Read the structural configuration panel before running to verify: num_agents is identical in both phases.'
+          ]
         }
-
-        function renderFrameworks() {
-            const grid = document.getElementById('frameworkGrid');
-            grid.innerHTML = frameworks.map(f => `
-                <div class="framework-card" onclick="toggleFramework('${f.id}')">
-                    <h4>${f.name}</h4>
-                    <p>${f.description}</p>
-                </div>
-            `).join('');
+      },
+      {
+        text: 'Maathai\'s three structural rules (start small but think big; empower the grassroots; speak truth to power through demonstrated competence) are reflected in the simulation parameters. Which rule does the positive community block field most directly model?',
+        options: [
+          'Speak truth to power — the community field models political confrontation with the regime.',
+          'Empower the grassroots — the positive community block field models the institutional condition in which knowledge and authority flow toward practitioners rather than away from them, rewarding relational coordination and community networks rather than suppressing them.',
+          'Start small but think big — the positive community field models the scale of the movement.',
+          'The block fields model external environmental conditions, not Maathai\'s rules.'
+        ],
+        correct: 1,
+        feedback: {
+          correct: 'Yes. The community block field models what the institution\'s architecture does to relational coordination: reward it or suppress it. In Phase 1, community is negative (−0.45) — the value-agreement architecture suppresses community-based coordination because community networks do not provide the ideological consensus the architecture demands. In Phase 2, community is strongly positive (+0.65) — the shared task architecture rewards community networks because they are the channel through which the practical work happens. Empowering the grassroots means designing the institutional architecture so that community-based knowledge and coordination reach decisions and outcomes — which is exactly what the positive community block field models.',
+          wrong: [
+            'The political confrontation dimension is better captured in the fairness and boundary block fields — particularly in the Phase 2 configuration where fairness is positive, modeling the institutional norm that equitable participation is rewarded rather than suppressed. The community field specifically models whether relational networks and community-based coordination are rewarded or attenuated by the institutional architecture.',
+            null,
+            'The scale of the movement is not directly modeled in the block fields. The community field models the quality of institutional conditions for relational coordination — whether the institution rewards or suppresses community networks as coordination channels. The Green Belt Movement started small precisely because it began with institutional conditions that empowered community networks (positive community field) rather than requiring them to prove ideological compliance first.',
+            'The block fields model what the institutional architecture rewards or suppresses — which is a direct translation of Maathai\'s structural rules into simulation parameters. The rules describe what the institutional design should do; the block fields measure whether the institution is doing it. This mapping between the historical case and the simulation parameters is exactly what the Structural Configuration panels in the app are designed to show you before you run.'
+          ]
         }
+      }
+    ]
+  }
+};
 
-        function selectScenario(idx) {
-            selectedScenario = idx;
-            const scenario = scenarios[idx];
-            
-            document.querySelectorAll('.scenario-card').forEach((el, i) => {
-                el.classList.toggle('selected', i === idx);
-            });
-            
-            const overall = Math.pow(
-                scenario.atcf.A_prime * 
-                scenario.atcf.T_prime * 
-                scenario.atcf.C_prime * 
-                scenario.atcf.F_prime, 
-                0.25
-            ).toFixed(2);
-            
-            const detailDiv = document.getElementById('scenarioDetail');
-            detailDiv.className = 'scenario-detail visible';
-            detailDiv.innerHTML = `
-                <h3>📋 ${scenario.name}</h3>
-                
-                <div class="context">
-                    <strong>Scenario Context:</strong><br>
-                    ${scenario.context}
-                </div>
-                
-                <div class="question">
-                    <strong>❓ Ethical Question:</strong><br>
-                    ${scenario.question}
-                </div>
-                
-                <div>
-                    <strong style="margin-bottom: 10px; display: block;">ATCF State (Hover for measurement info):</strong>
-                    <div class="atcf-display">
-                        <div class="atcf-item tooltip">
-                            <div class="label">A' (Identity)</div>
-                            <div class="value">${scenario.atcf.A_prime.toFixed(2)}</div>
-                            <span class="tooltiptext">${ATCF_TOOLTIPS.A_prime}</span>
-                        </div>
-                        <div class="atcf-item tooltip">
-                            <div class="label">T' (Material)</div>
-                            <div class="value">${scenario.atcf.T_prime.toFixed(2)}</div>
-                            <span class="tooltiptext">${ATCF_TOOLTIPS.T_prime}</span>
-                        </div>
-                        <div class="atcf-item tooltip">
-                            <div class="label">C' (Future)</div>
-                            <div class="value">${scenario.atcf.C_prime.toFixed(2)}</div>
-                            <span class="tooltiptext">${ATCF_TOOLTIPS.C_prime}</span>
-                        </div>
-                        <div class="atcf-item tooltip">
-                            <div class="label">F' (Override)</div>
-                            <div class="value">${scenario.atcf.F_prime.toFixed(2)}</div>
-                            <span class="tooltiptext">${ATCF_TOOLTIPS.F_prime}</span>
-                        </div>
-                        <div class="atcf-item tooltip" style="background:#e8f5e9;">
-                            <div class="label">Overall ATCF</div>
-                            <div class="value" style="color:#27ae60;">${overall}</div>
-                            <span class="tooltiptext">${ATCF_TOOLTIPS.overall}</span>
-                        </div>
-                    </div>
-                </div>
-            `;
-            
-            detailDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-            checkCanRun();
-        }
+function renderMaathaiSSQ(phaseKey){
+  const data = MAATHAI_SSQ[phaseKey];
+  if(!data) return;
+  const panel = document.getElementById('maathaiSSQPanel');
+  if(!panel) return;
+  const LETTERS = ['A','B','C','D'];
+  let html = `<div class="maathai-ssq">
+    <div class="maathai-ssq-header">
+      <div class="maathai-ssq-label">Structural Understanding — Check Your Reading</div>
+      <div class="maathai-ssq-title">${data.title}</div>
+    </div>
+    <div class="maathai-ssq-body">`;
+  data.questions.forEach((q,qi)=>{
+    html += `<div class="maathai-ssq-q" id="mssq-${phaseKey}-q${qi}">
+      <div class="maathai-ssq-q-text">${qi+1}. ${q.text}</div>
+      <div class="maathai-ssq-opts" role="group" aria-label="Options for question ${qi+1}">`;
+    q.options.forEach((opt,oi)=>{
+      html += `<button class="maathai-ssq-opt" id="mssq-${phaseKey}-q${qi}-o${oi}"
+        onclick="handleMaathaiSSQ('${phaseKey}',${qi},${oi})"
+        aria-label="Option ${LETTERS[oi]}: ${opt}">
+        <span class="maathai-ssq-opt-letter">${LETTERS[oi]}.</span>
+        <span>${opt}</span>
+      </button>`;
+    });
+    html += `</div>
+      <div class="maathai-ssq-fb" id="mssq-${phaseKey}-q${qi}-fb" role="alert" aria-live="polite"></div>
+    </div>`;
+  });
+  html += `</div>
+    <div class="maathai-ssq-prog" id="mssq-${phaseKey}-prog" aria-live="polite">Answer both questions to continue</div>
+  </div>`;
+  panel.innerHTML = html;
+  panel.style.display = 'block';
+  try{
+    const saved = JSON.parse(localStorage.getItem('maathai_ssq_'+phaseKey)||'{}');
+    Object.entries(saved).forEach(([qi,oi])=>applyMaathaiSSQ(phaseKey,parseInt(qi),parseInt(oi),true));
+    updateMaathaiSSQProg(phaseKey);
+  }catch(e){}
+}
 
-        function toggleFramework(id) {
-            if (selectedFrameworks.has(id)) {
-                selectedFrameworks.delete(id);
-            } else {
-                selectedFrameworks.add(id);
-            }
-            
-            document.querySelectorAll('.framework-card').forEach(el => {
-                const fwName = el.querySelector('h4').textContent;
-                const fw = frameworks.find(f => fwName.includes(f.name));
-                if (fw) el.classList.toggle('selected', selectedFrameworks.has(fw.id));
-            });
-            checkCanRun();
-        }
+function handleMaathaiSSQ(phaseKey,qi,oi){
+  applyMaathaiSSQ(phaseKey,qi,oi,false);
+  try{
+    const saved = JSON.parse(localStorage.getItem('maathai_ssq_'+phaseKey)||'{}');
+    saved[qi]=oi;
+    localStorage.setItem('maathai_ssq_'+phaseKey,JSON.stringify(saved));
+  }catch(e){}
+  updateMaathaiSSQProg(phaseKey);
+}
 
-        function checkCanRun() {
-            const btn = document.getElementById('runSimulation');
-            btn.disabled = !(selectedScenario !== null && selectedFrameworks.size >= 2);
-        }
+function applyMaathaiSSQ(phaseKey,qi,oi,isRestore){
+  const data = MAATHAI_SSQ[phaseKey];
+  if(!data) return;
+  const q = data.questions[qi];
+  const isCorrect = oi===q.correct;
+  q.options.forEach((_,idx)=>{
+    const btn=document.getElementById(`mssq-${phaseKey}-q${qi}-o${idx}`);
+    if(btn) btn.disabled=true;
+  });
+  const chosen=document.getElementById(`mssq-${phaseKey}-q${qi}-o${oi}`);
+  if(chosen) chosen.classList.add(isCorrect?'correct':'wrong');
+  if(!isCorrect){
+    const correctBtn=document.getElementById(`mssq-${phaseKey}-q${qi}-o${q.correct}`);
+    if(correctBtn) correctBtn.classList.add('revealed-correct');
+  }
+  const fb=document.getElementById(`mssq-${phaseKey}-q${qi}-fb`);
+  if(fb){
+    const fbText=isCorrect?q.feedback.correct:(q.feedback.wrong[oi]||'Not quite — the correct answer is highlighted. Read its explanation to understand the structural reasoning.');
+    fb.className='maathai-ssq-fb '+(isCorrect?'correct':'wrong');
+    fb.innerHTML=`<div class="maathai-ssq-fb-label">${isCorrect?'✓ Correct':'✗ Not quite'}</div>${fbText}`;
+    fb.style.display='block';
+  }
+}
 
-        ['a', 't', 'c', 'f'].forEach(key => {
-            const slider = document.getElementById(`${key}-slider`);
-            const valueSpan = document.getElementById(`${key}-value`);
-            slider.addEventListener('input', (e) => {
-                valueSpan.textContent = (e.target.value / 100).toFixed(2);
-            });
-        });
-
-        document.getElementById('runSimulation').addEventListener('click', async () => {
-            const useScenarioATCF = document.getElementById('use-scenario-atcf').checked;
-            let atcfOverride = null;
-            
-            if (!useScenarioATCF) {
-                atcfOverride = {
-                    A_prime: document.getElementById('a-slider').value / 100,
-                    T_prime: document.getElementById('t-slider').value / 100,
-                    C_prime: document.getElementById('c-slider').value / 100,
-                    F_prime: document.getElementById('f-slider').value / 100
-                };
-            }
-
-            const response = await fetch('/api/simulate', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    scenario_id: selectedScenario,
-                    frameworks: Array.from(selectedFrameworks),
-                    atcf_override: atcfOverride
-                })
-            });
-
-            const data = await response.json();
-            displayResults(data);
-        });
-
-        function displayResults(data) {
-            const resultsDiv = document.getElementById('results');
-            resultsDiv.className = 'section visible';
-            
-            let html = `
-                <h2>Simulation Results</h2>
-                <div class="alert info">
-                    <strong>Scenario:</strong> ${data.scenario}<br>
-                    <strong>Question:</strong> ${data.question}<br>
-                    <strong>ATCF Overall:</strong> ${data.atcf_overall.toFixed(2)}
-                </div>
-            `;
-
-            data.results.forEach(result => {
-                const cssClass = result.breakdown ? 'breakdown' : 'success';
-                html += `
-                    <div class="result-card ${cssClass}">
-                        <h3>${result.framework}</h3>
-                        ${result.action ? `<div><strong>Action:</strong> ${result.action}</div>` : ''}
-                        <div class="reasoning">${result.reasoning}</div>
-                        <div><strong>Coherence:</strong> ${(result.coherence * 100).toFixed(0)}%</div>
-                        ${result.breakdown ? '<div style="color:#e74c3c; font-weight:bold;">⚠️ Framework Breakdown</div>' : '<div style="color:#27ae60; font-weight:bold;">✓ Assumptions Hold</div>'}
-                    </div>
-                `;
-            });
-
-            resultsDiv.innerHTML = html;
-            resultsDiv.scrollIntoView({ behavior: 'smooth' });
-        }
-
-        loadData();
-    </script>
+function updateMaathaiSSQProg(phaseKey){
+  const data=MAATHAI_SSQ[phaseKey];if(!data)return;
+  try{
+    const saved=JSON.parse(localStorage.getItem('maathai_ssq_'+phaseKey)||'{}');
+    const done=Object.keys(saved).length;
+    const prog=document.getElementById(`mssq-${phaseKey}-prog`);
+    if(prog) prog.textContent=done>=data.questions.length?'✓ Both questions answered':`${done} of ${data.questions.length} answered`;
+  }catch(e){}
+}
+</script>
 </body>
 </html>
